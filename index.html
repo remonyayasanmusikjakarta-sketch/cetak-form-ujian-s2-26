@@ -18,7 +18,7 @@
       padding: 20px;
     }
 
-    /* Panel Kontrol (Tidak ikut tercetak) */
+    /* Panel Kontrol Utama (Tidak ikut tercetak) */
     .control-panel {
       max-width: 210mm;
       margin: 0 auto 20px auto;
@@ -37,7 +37,7 @@
       gap: 10px;
       border-bottom: 1px solid #dee2e6;
       padding-bottom: 12px;
-      margin-bottom: 15px;
+      margin-bottom: 14px;
     }
 
     .control-header h2 {
@@ -64,61 +64,64 @@
       color: #c62828;
     }
 
-    .control-grid {
+    .global-settings {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 15px;
-      margin-bottom: 15px;
+      grid-template-columns: 1.2fr 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
     .input-group {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
     }
 
     .input-group label {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: bold;
       color: #333;
     }
 
     .input-group input,
     .input-group select {
-      padding: 9px 12px;
-      font-size: 14px;
+      padding: 8px 10px;
+      font-size: 13px;
       border: 1px solid #ced4da;
       border-radius: 6px;
       width: 100%;
+      background: #fff;
     }
 
-    .input-group input:focus {
+    .input-group input:focus,
+    .input-group select:focus {
       outline: none;
       border-color: #1a237e;
       box-shadow: 0 0 0 2px rgba(26, 35, 126, 0.15);
     }
 
-    .extra-settings {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 15px;
+    .btn-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
       padding-top: 10px;
       border-top: 1px dashed #dee2e6;
     }
 
-    .btn-actions {
+    .btn-group-left,
+    .btn-group-right {
       display: flex;
-      gap: 10px;
-      justify-content: flex-end;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     .btn {
-      padding: 10px 18px;
+      padding: 9px 15px;
       border: none;
       border-radius: 6px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: bold;
       cursor: pointer;
       display: inline-flex;
@@ -136,6 +139,15 @@
       background: #0d1452;
     }
 
+    .btn-add {
+      background: #2e7d32;
+      color: #fff;
+    }
+
+    .btn-add:hover {
+      background: #1b5e20;
+    }
+
     .btn-secondary {
       background: #f1f3f5;
       color: #333;
@@ -146,13 +158,93 @@
       background: #e2e6ea;
     }
 
+    .btn-danger {
+      background: #fff5f5;
+      color: #c62828;
+      border: 1px solid #ffc9c9;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .btn-danger:hover {
+      background: #ffe3e3;
+    }
+
+    /* Wrapper Setiap Halaman A4 */
+    .page-wrapper {
+      max-width: 210mm;
+      margin: 0 auto 26px auto;
+    }
+
+    /* Bar Input Khusus Per Halaman (Tidak ikut tercetak) */
+    .page-toolbar {
+      background: #f8f9fa;
+      border: 1px solid #ced4da;
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      padding: 12px 16px;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .page-toolbar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .page-badge {
+      font-size: 13px;
+      font-weight: bold;
+      color: #1a237e;
+    }
+
+    .page-inputs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .student-selector-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .student-selector-box label {
+      font-size: 12px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .selector-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .selector-row input {
+      flex: 1;
+      padding: 7px 10px;
+      font-size: 13px;
+      border: 1px solid #ced4da;
+      border-radius: 5px;
+    }
+
+    .selector-row select {
+      width: 48%;
+      padding: 7px 8px;
+      font-size: 12.5px;
+      border: 1px solid #ced4da;
+      border-radius: 5px;
+      background: #fff;
+    }
+
     /* Kertas A4 */
     .a4-page {
       width: 210mm;
-      min-height: 297mm;
-      margin: 0 auto;
+      min-height: 296mm;
       background: #fff;
-      padding: 10mm 14mm;
+      padding: 9mm 12mm;
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
       display: flex;
       flex-direction: column;
@@ -161,12 +253,12 @@
 
     .exam-form {
       width: 100%;
-      padding: 4px 0;
+      padding: 2px 0;
     }
 
     .divider-cut {
       border-top: 1px dashed #999;
-      margin: 6mm 0;
+      margin: 5mm 0;
       width: 100%;
     }
 
@@ -176,19 +268,19 @@
       justify-content: space-between;
       align-items: flex-start;
       border-bottom: 2px solid #000;
-      padding-bottom: 6px;
-      margin-bottom: 8px;
+      padding-bottom: 5px;
+      margin-bottom: 7px;
     }
 
     .header-left h1 {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: bold;
       letter-spacing: 0.5px;
       line-height: 1.2;
     }
 
     .header-left .sub-title {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: bold;
       line-height: 1.2;
     }
@@ -209,7 +301,7 @@
 
     .ymj-logo {
       font-family: Georgia, "Times New Roman", serif;
-      font-size: 24px;
+      font-size: 23px;
       font-weight: bold;
       letter-spacing: 2px;
       border: 2px solid #000;
@@ -220,7 +312,7 @@
     /* Identitas Peserta */
     .student-info {
       width: 100%;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       font-size: 13px;
     }
 
@@ -235,7 +327,7 @@
     }
 
     .student-info td.lbl {
-      width: 75px;
+      width: 68px;
       font-weight: bold;
     }
 
@@ -249,48 +341,51 @@
       font-size: 13.5px;
     }
 
-    /* Tabel Bahan Ujian */
+    /* Tabel Bahan Ujian (Kolom Komentar Diperlebar) */
     .repertoire-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 12px;
-      margin-bottom: 8px;
+      font-size: 11.5px;
+      margin-bottom: 6px;
+      table-layout: fixed;
     }
 
     .repertoire-table th,
     .repertoire-table td {
       border: 1px solid #000;
-      padding: 5px 7px;
+      padding: 5px 6px;
       vertical-align: middle;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
     }
 
     .repertoire-table th {
       background-color: #f2f2f2;
       font-weight: bold;
       text-align: center;
-      font-size: 11.5px;
+      font-size: 11px;
     }
 
     .col-ket {
-      width: 17%;
+      width: 15%;
       font-weight: bold;
     }
 
     .col-bahan {
-      width: 45%;
+      width: 37%;
     }
 
     .col-komentar {
-      width: 28%;
+      width: 39%;
     }
 
     .col-nilai {
-      width: 10%;
+      width: 9%;
       text-align: center;
     }
 
     .repertoire-table tbody tr {
-      height: 29px;
+      height: 31px;
     }
 
     /* Footer Form */
@@ -299,18 +394,18 @@
       justify-content: space-between;
       align-items: flex-start;
       font-size: 12px;
-      margin-top: 6px;
+      margin-top: 5px;
       padding: 0 4px;
     }
 
     .footer-left {
       font-weight: bold;
-      padding-top: 14px;
+      padding-top: 12px;
     }
 
     .footer-right {
-      width: 240px;
-      line-height: 1.7;
+      width: 245px;
+      line-height: 1.65;
     }
 
     .footer-right div {
@@ -321,11 +416,11 @@
       width: 95px;
     }
 
-    /* Aturan Cetak PDF / Printer */
+    /* Aturan Cetak Multi-Halaman PDF / Printer */
     @media print {
       @page {
         size: A4 portrait;
-        margin: 8mm 10mm;
+        margin: 7mm 9mm;
       }
 
       body {
@@ -334,13 +429,27 @@
         margin: 0;
       }
 
-      .control-panel {
+      .control-panel,
+      .page-toolbar {
         display: none !important;
+      }
+
+      .page-wrapper {
+        margin: 0;
+        padding: 0;
+        max-width: 100%;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .page-wrapper:last-child {
+        page-break-after: auto;
+        break-after: auto;
       }
 
       .a4-page {
         width: 100%;
-        min-height: auto;
+        min-height: 280mm;
         box-shadow: none;
         padding: 0;
         margin: 0;
@@ -356,247 +465,64 @@
 </head>
 <body>
 
-  <!-- PANEL KONTROL INPUT -->
+  <!-- PANEL KONTROL GLOBAL -->
   <div class="control-panel">
     <div class="control-header">
-      <h2>Cetak Form Ujian Praktek — Yayasan Musik Jakarta</h2>
+      <h2>Program Cetak Form Ujian — Yayasan Musik Jakarta</h2>
       <span id="syncStatus" class="status-badge loading">Memuat data Google Sheets...</span>
     </div>
 
-    <div class="control-grid">
+    <div class="global-settings">
       <div class="input-group">
-        <label for="inputNama1">1. Nama Peserta (Form Atas):</label>
-        <input type="text" id="inputNama1" list="studentList" placeholder="Ketik atau pilih nama peserta..." autocomplete="off" />
+        <label for="filterSheet">Filter Kategori Sheet:</label>
+        <select id="filterSheet" onchange="handleCategoryFilterChange()">
+          <option value="ALL">Semua Kategori (Urutan Sheet)</option>
+          <option value="Min In">Min In</option>
+          <option value="Piano EL. III - GR. II">Piano EL. III - GR. II</option>
+          <option value="Piano GR. III - GR. V">Piano GR. III - GR. V</option>
+          <option value="Piano GR. VI ++">Piano GR. VI ++</option>
+        </select>
       </div>
-      <div class="input-group">
-        <label for="inputNama2">2. Nama Peserta (Form Bawah):</label>
-        <input type="text" id="inputNama2" list="studentList" placeholder="Ketik atau pilih nama peserta..." autocomplete="off" />
-      </div>
-    </div>
-
-    <datalist id="studentList"></datalist>
-
-    <div class="extra-settings">
       <div class="input-group">
         <label for="inputTahun">Tahun Ujian:</label>
-        <input type="text" id="inputTahun" value="Tahun 2026" />
+        <input type="text" id="inputTahun" value="Tahun 2026" oninput="updateAllFooters()" />
       </div>
       <div class="input-group">
         <label for="inputPenguji">Penguji (Opsional):</label>
-        <input type="text" id="inputPenguji" placeholder="Kosongkan jika ditulis tangan" />
+        <input type="text" id="inputPenguji" placeholder="Kosongkan jika tulis tangan" oninput="updateAllFooters()" />
       </div>
       <div class="input-group">
         <label for="inputTanggal">Hari, Tanggal (Opsional):</label>
-        <input type="text" id="inputTanggal" placeholder="Kosongkan jika ditulis tangan" />
+        <input type="text" id="inputTanggal" placeholder="Contoh: Minggu, 13 Des 2026" oninput="updateAllFooters()" />
       </div>
     </div>
 
     <div class="btn-actions">
-      <button type="button" class="btn btn-secondary" onclick="loadGoogleSheetData()">↻ Refresh Data Spreadsheet</button>
-      <button type="button" class="btn btn-secondary" onclick="resetForm()">Bersihkan Input</button>
-      <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+      <div class="btn-group-left">
+        <button type="button" class="btn btn-add" onclick="addPage()">+ Tambah Halaman (2 Form)</button>
+        <button type="button" class="btn btn-secondary" onclick="loadAllSheets()">↻ Refresh Data</button>
+      </div>
+      <div class="btn-group-right">
+        <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Cetak / Simpan Semua ke PDF</button>
+      </div>
     </div>
   </div>
 
-  <!-- HALAMAN A4 (2 FORM PER LEMBAR) -->
-  <div class="a4-page">
-
-    <!-- FORM 1 (ATAS) -->
-    <div class="exam-form" id="form1">
-      <div class="form-header">
-        <div class="header-left">
-          <h1>YAYASAN MUSIK JAKARTA</h1>
-          <div class="sub-title">Sekolah Musik Jakarta</div>
-          <div class="director">Dr. Kuei Pin Yeo. Direktur</div>
-        </div>
-        <div class="header-right">
-          <div class="ymj-logo">YMJ</div>
-        </div>
-      </div>
-
-      <div class="student-info">
-        <table>
-          <tr>
-            <td class="lbl">Nama</td>
-            <td class="colon">:</td>
-            <td class="val" id="f1_nama">-</td>
-          </tr>
-          <tr>
-            <td class="lbl">Tingkat</td>
-            <td class="colon">:</td>
-            <td class="val" id="f1_tingkat">-</td>
-          </tr>
-        </table>
-      </div>
-
-      <table class="repertoire-table">
-        <thead>
-          <tr>
-            <th class="col-ket">KETERANGAN</th>
-            <th class="col-bahan">BAHAN/JUDUL</th>
-            <th class="col-komentar">KOMENTAR</th>
-            <th class="col-nilai">Nilai</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="col-ket">Tangga Nada</td>
-            <td id="f1_tangga_nada"></td>
-            <td></td>
-            <td></td>
-          </tr>
-          <tr>
-            <td class="col-ket">Etude 1</td>
-            <td id="f1_etude_1"></td>
-            <td></td>
-            <td></td>
-          </tr>
-          <tr>
-            <td class="col-ket">Etude 2</td>
-            <td id="f1_etude_2"></td>
-            <td></td>
-            <td></td>
-          </tr>
-          <tr>
-            <td class="col-ket">Polifon</td>
-            <td id="f1_polifon"></td>
-            <td></td>
-            <td></td>
-          </tr>
-          <tr>
-            <td class="col-ket">Sonatine</td>
-            <td id="f1_sonatine"></td>
-            <td></td>
-            <td></td>
-          </tr>
-          <tr>
-            <td class="col-ket">Lagu 1</td>
-            <td id="f1_lagu_1"></td>
-            <td></td>
-            <td></td>
-          </tr>
-          <tr>
-            <td class="col-ket">Lagu 2</td>
-            <td id="f1_lagu_2"></td>
-            <td></td>
-            <td></td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div class="form-footer">
-        <div class="footer-left f_tahun_display">Tahun 2026</div>
-        <div class="footer-right">
-          <div><span class="f-lbl">Penguji</span><span>: <span class="f_penguji_display"></span></span></div>
-          <div><span class="f-lbl">Hari, Tanggal</span><span>: <span class="f_tanggal_display"></span></span></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="divider-cut"></div>
-
-    <!-- FORM 2 (BAWAH) -->
-    <div class="exam-form" id="form2">
-      <div class="form-header">
-        <div class="header-left">
-          <h1>YAYASAN MUSIK JAKARTA</h1>
-          <div class="sub-title">Sekolah Musik Jakarta</div>
-          <div class="director">Dr. Kuei Pin Yeo. Direktur</div>
-        </div>
-        <div class="header-right">
-          <div class="ymj-logo">YMJ</div>
-        </div>
-      </div>
-
-      <div class="student-info">
-        <table>
-          <tr>
-            <td class="lbl">Nama</td>
-            <td class="colon">:</td>
-            <td class="val" id="f2_nama">-</td>
-          </tr>
-          <tr>
-            <td class="lbl">Tingkat</td>
-            <td class="colon">:</td>
-            <td class="val" id="f2_tingkat">-</td>
-          </tr>
-        </table>
-      </div>
-
-      <table class="repertoire-table">
-        <thead>
-          <tr>
-            <th class="col-ket">KETERANGAN</th>
-            <th class="col-bahan">BAHAN/JUDUL</th>
-            <th class="col-komentar">KOMENTAR</th>
-            <th class="col-nilai">Nilai</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="col-ket">Tangga Nada</td>
-            <td id="f2_tangga_nada"></td>
-            <td></td>
-            <td></td>
-          </tr>
-          <tr>
-            <td class="col-ket">Etude 1</td>
-            <td id="f2_etude_1"></td>
-            <td></td>
-            <td></td>
-          </tr>
-          <tr>
-            <td class="col-ket">Etude 2</td>
-            <td id="f2_etude_2"></td>
-            <td></td>
-            <td></td>
-          </tr>
-          <tr>
-            <td class="col-ket">Polifon</td>
-            <td id="f2_polifon"></td>
-            <td></td>
-            <td></td>
-          </tr>
-          <tr>
-            <td class="col-ket">Sonatine</td>
-            <td id="f2_sonatine"></td>
-            <td></td>
-            <td></td>
-          </tr>
-          <tr>
-            <td class="col-ket">Lagu 1</td>
-            <td id="f2_lagu_1"></td>
-            <td></td>
-            <td></td>
-          </tr>
-          <tr>
-            <td class="col-ket">Lagu 2</td>
-            <td id="f2_lagu_2"></td>
-            <td></td>
-            <td></td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div class="form-footer">
-        <div class="footer-left f_tahun_display">Tahun 2026</div>
-        <div class="footer-right">
-          <div><span class="f-lbl">Penguji</span><span>: <span class="f_penguji_display"></span></span></div>
-          <div><span class="f-lbl">Hari, Tanggal</span><span>: <span class="f_tanggal_display"></span></span></div>
-        </div>
-      </div>
-    </div>
-
-  </div>
+  <!-- DAFTAR HALAMAN A4 -->
+  <div id="pagesContainer"></div>
 
   <script>
-    const SPREADSHEET_ID = "1bOE2TZOh-t5T-telg7FqwyuibKeLyH2Sn7-Hafia0Eo";
-    const SHEET_NAME = "Bahan Ujian Praktek S2/26";
-    const CSV_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME)}`;
+    const SPREADSHEET_ID = "15pNmTcleXUwOMe7Zjh1Ku9J9Lp_CPv2c-a_HLOiDYXU";
+    const SHEET_NAMES = [
+      "Min In",
+      "Piano EL. III - GR. II",
+      "Piano GR. III - GR. V",
+      "Piano GR. VI ++"
+    ];
 
-    let studentsData = [];
+    let allStudents = [];
+    let pageCounter = 0;
 
-    // Parser CSV standar yang mendukung tanda kutip dan baris baru dalam sel
     function parseCSV(text) {
       const rows = [];
       let row = [];
@@ -651,107 +577,423 @@
       if (!ins && !tgk) return "-";
       if (!ins) return tgk;
       if (!tgk) return ins;
-      // Ubah PIANO -> Piano, BIOLA -> Biola, dll agar rapi seperti contoh PDF
       const insCap = ins.charAt(0).toUpperCase() + ins.slice(1).toLowerCase();
       return `${tgk} - ${insCap}`;
     }
 
-    async function loadGoogleSheetData() {
-      const badge = document.getElementById("syncStatus");
-      badge.className = "status-badge loading";
-      badge.textContent = "Menghubungkan ke Google Sheets...";
+    function extractRowsFromSheet(rows, sheetName) {
+      const list = [];
+      // Struktur kolom di spreadsheet baru (15pNmTcleXUwOMe7Zjh1Ku9J9Lp_CPv2c-a_HLOiDYXU):
+      // Col A (0): NO
+      // Col B (1): NAMA LENGKAP
+      // Col C (2): CAB
+      // Col D (3): INSTRUMENT
+      // Col E (4): TINGKAT
+      // Col F (5): TANGGA NADA
+      // Col G (6): ETUDE 1
+      // Col H (7): ETUDE 2
+      // Col I (8): POLIFON
+      // Col J (9): SONATA
+      // Col K (10): LAGU 1
+      // Col L (11): LAGU 2
+      // Col M (12): CONCERTO
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i] || [];
+        const noVal = String(r[0] || "").trim();
+        const nama = String(r[1] || "").replace(/\s+/g, " ").trim();
 
-      try {
-        const response = await fetch(CSV_URL);
-        if (!response.ok) throw new Error("Gagal mengambil CSV");
-        const csvText = await response.text();
-        const rows = parseCSV(csvText);
-
-        // Struktur kolom pada sheet 'Bahan Ujian Praktek S2/26':
-        // Index 9 (Kolom J): Nama Peserta
-        // Index 12 (Kolom M): Instrumen (PIANO, BIOLA, GITAR, VOKAL, CELLO, dll.)
-        // Index 13 (Kolom N): Tingkat
-        // Index 14 (Kolom O): Tangga Nada
-        // Index 15 (Kolom P): Etude 1
-        // Index 16 (Kolom Q): Etude 2
-        // Index 17 (Kolom R): Polifon
-        // Index 18 (Kolom S): Sonata / Sonatine
-        // Index 19 (Kolom T): Lagu 1
-        // Index 20 (Kolom U): Lagu 2
-
-        const parsedList = [];
-        for (let i = 3; i < rows.length; i++) {
-          const r = rows[i];
-          const nama = (r[9] || "").replace(/\s+/g, " ").trim();
-          if (!nama || nama.toLowerCase() === "nama" || nama.toLowerCase().includes("peserta")) continue;
-
-          parsedList.push({
-            nama: nama,
-            instrumen: r[12] || "",
-            tingkat: r[13] || "",
-            tanggaNada: r[14] || "",
-            etude1: r[15] || "",
-            etude2: r[16] || "",
-            polifon: r[17] || "",
-            sonatine: r[18] || "",
-            lagu1: r[19] || "",
-            lagu2: r[20] || ""
-          });
+        // Lewati baris judul, header, atau sub-header kategori
+        if (!nama) continue;
+        const lowerNama = nama.toLowerCase();
+        if (
+          lowerNama === "nama lengkap" ||
+          lowerNama.includes("jadwal ujian") ||
+          lowerNama.includes("non piano") ||
+          noVal.toLowerCase() === "no"
+        ) {
+          continue;
         }
 
-        if (parsedList.length > 0) {
-          studentsData = parsedList;
-          populateDatalist();
-          badge.className = "status-badge";
-          badge.textContent = `✓ Terhubung (${studentsData.length} peserta dimuat)`;
-        } else {
-          throw new Error("Data kosong");
-        }
-      } catch (err) {
-        console.warn("Gagal memuat langsung dari Google Sheets:", err);
-        badge.className = "status-badge offline";
-        badge.textContent = "⚠️ Mode Offline (Pastikan internet aktif & sheet bisa diakses)";
+        const instrumen = String(r[3] || "").trim();
+        const tingkat = String(r[4] || "").trim();
+        const uniqueId = `${sheetName}__${i}`;
+
+        list.push({
+          id: uniqueId,
+          no: noVal,
+          sheet: sheetName,
+          nama: nama,
+          cab: String(r[2] || "").trim(),
+          instrumen: instrumen,
+          tingkat: tingkat,
+          labelDropdown: `${noVal ? noVal + ". " : ""}${nama} (${instrumen || sheetName} - ${tingkat})`,
+          tanggaNada: String(r[5] || "").trim(),
+          etude1: String(r[6] || "").trim(),
+          etude2: String(r[7] || "").trim(),
+          polifon: String(r[8] || "").trim(),
+          sonatine: String(r[9] || "").trim(),
+          lagu1: String(r[10] || "").trim(),
+          lagu2: String(r[11] || "").trim(),
+          concerto: String(r[12] || "").trim()
+        });
       }
+      return list;
     }
 
-    function populateDatalist() {
-      const datalist = document.getElementById("studentList");
-      datalist.innerHTML = "";
-      studentsData.forEach((item) => {
-        const opt = document.createElement("option");
-        opt.value = item.nama;
-        datalist.appendChild(opt);
+    function fetchSheetViaJsonp(sheetName) {
+      return new Promise((resolve) => {
+        const cbName = "gvizCb_" + Math.random().toString(36).substring(2, 10);
+        const script = document.createElement("script");
+        const timeout = setTimeout(() => {
+          cleanup();
+          resolve([]);
+        }, 8000);
+
+        function cleanup() {
+          clearTimeout(timeout);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = function (jsonResp) {
+          cleanup();
+          try {
+            const table = jsonResp && jsonResp.table;
+            if (!table || !Array.isArray(table.rows)) {
+              resolve([]);
+              return;
+            }
+            const matrix = table.rows.map((rowObj) =>
+              (rowObj.c || []).map((cell) =>
+                cell && cell.v !== null && cell.v !== undefined ? String(cell.v) : ""
+              )
+            );
+            resolve(extractRowsFromSheet(matrix, sheetName));
+          } catch (e) {
+            resolve([]);
+          }
+        };
+
+        script.onerror = () => {
+          cleanup();
+          resolve([]);
+        };
+
+        script.src = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=responseHandler:${cbName}&sheet=${encodeURIComponent(sheetName)}&_=${Date.now()}`;
+        document.body.appendChild(script);
       });
     }
 
-    function fillExamForm(formPrefix, studentName) {
-      const query = (studentName || "").trim().toLowerCase();
-      const found = studentsData.find((s) => s.nama.toLowerCase() === query);
-
-      if (found) {
-        document.getElementById(`${formPrefix}_nama`).textContent = found.nama;
-        document.getElementById(`${formPrefix}_tingkat`).textContent = formatTingkat(found.instrumen, found.tingkat);
-        document.getElementById(`${formPrefix}_tangga_nada`).textContent = found.tanggaNada;
-        document.getElementById(`${formPrefix}_etude_1`).textContent = found.etude1;
-        document.getElementById(`${formPrefix}_etude_2`).textContent = found.etude2;
-        document.getElementById(`${formPrefix}_polifon`).textContent = found.polifon;
-        document.getElementById(`${formPrefix}_sonatine`).textContent = found.sonatine;
-        document.getElementById(`${formPrefix}_lagu_1`).textContent = found.lagu1;
-        document.getElementById(`${formPrefix}_lagu_2`).textContent = found.lagu2;
-      } else {
-        document.getElementById(`${formPrefix}_nama`).textContent = studentName || "-";
-        document.getElementById(`${formPrefix}_tingkat`).textContent = "-";
-        document.getElementById(`${formPrefix}_tangga_nada`).textContent = "";
-        document.getElementById(`${formPrefix}_etude_1`).textContent = "";
-        document.getElementById(`${formPrefix}_etude_2`).textContent = "";
-        document.getElementById(`${formPrefix}_polifon`).textContent = "";
-        document.getElementById(`${formPrefix}_sonatine`).textContent = "";
-        document.getElementById(`${formPrefix}_lagu_1`).textContent = "";
-        document.getElementById(`${formPrefix}_lagu_2`).textContent = "";
+    async function fetchSingleSheet(sheetName) {
+      const csvUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}&_=${Date.now()}`;
+      try {
+        const resp = await fetch(csvUrl);
+        if (!resp.ok) throw new Error("HTTP error");
+        const text = await resp.text();
+        const rows = parseCSV(text);
+        const parsed = extractRowsFromSheet(rows, sheetName);
+        if (parsed.length > 0) return parsed;
+        return await fetchSheetViaJsonp(sheetName);
+      } catch (err) {
+        return await fetchSheetViaJsonp(sheetName);
       }
     }
 
-    function updateFooterText() {
+    async function loadAllSheets() {
+      const badge = document.getElementById("syncStatus");
+      badge.className = "status-badge loading";
+      badge.textContent = "Memuat 4 sheet kategori...";
+
+      // Muat berurutan sesuai urutan SHEET_NAMES agar urutan tabel terjaga
+      const results = [];
+      for (const sheetName of SHEET_NAMES) {
+        const sheetItems = await fetchSingleSheet(sheetName);
+        results.push(...sheetItems);
+      }
+
+      if (results.length > 0) {
+        allStudents = results;
+        refreshAllDropdowns();
+        badge.className = "status-badge";
+        badge.textContent = `✓ Terhubung (${allStudents.length} peserta dari ${SHEET_NAMES.length} sheet)`;
+      } else {
+        badge.className = "status-badge offline";
+        badge.textContent = "⚠️ Gagal memuat spreadsheet — cek koneksi / izin akses sheet";
+      }
+    }
+
+    function getFilteredStudents() {
+      const selectedCat = document.getElementById("filterSheet").value;
+      if (selectedCat === "ALL") return allStudents;
+      return allStudents.filter((s) => s.sheet === selectedCat);
+    }
+
+    function buildSelectOptionsHTML(selectedId = "") {
+      const list = getFilteredStudents();
+      let html = `<option value="">-- Pilih Nama (Urutan Tabel) --</option>`;
+
+      if (document.getElementById("filterSheet").value === "ALL") {
+        SHEET_NAMES.forEach((sheetName) => {
+          const groupItems = list.filter((s) => s.sheet === sheetName);
+          if (groupItems.length > 0) {
+            html += `<optgroup label="══ ${sheetName} ══">`;
+            groupItems.forEach((s) => {
+              const sel = s.id === selectedId ? "selected" : "";
+              html += `<option value="${s.id}" ${sel}>${s.labelDropdown}</option>`;
+            });
+            html += `</optgroup>`;
+          }
+        });
+      } else {
+        list.forEach((s) => {
+          const sel = s.id === selectedId ? "selected" : "";
+          html += `<option value="${s.id}" ${sel}>${s.labelDropdown}</option>`;
+        });
+      }
+      return html;
+    }
+
+    function refreshAllDropdowns() {
+      document.querySelectorAll(".student-select").forEach((selEl) => {
+        const currentVal = selEl.value;
+        selEl.innerHTML = buildSelectOptionsHTML(currentVal);
+      });
+    }
+
+    function handleCategoryFilterChange() {
+      refreshAllDropdowns();
+    }
+
+    function buildSingleExamFormHTML(formKey) {
+      const tahun = document.getElementById("inputTahun").value;
+      const penguji = document.getElementById("inputPenguji").value;
+      const tanggal = document.getElementById("inputTanggal").value;
+
+      return `
+        <div class="exam-form" id="form_${formKey}">
+          <div class="form-header">
+            <div class="header-left">
+              <h1>YAYASAN MUSIK JAKARTA</h1>
+              <div class="sub-title">Sekolah Musik Jakarta</div>
+              <div class="director">Dr. Kuei Pin Yeo. Direktur</div>
+            </div>
+            <div class="header-right">
+              <div class="ymj-logo">YMJ</div>
+            </div>
+          </div>
+
+          <div class="student-info">
+            <table>
+              <tr>
+                <td class="lbl">Nama</td>
+                <td class="colon">:</td>
+                <td class="val" id="${formKey}_nama">-</td>
+              </tr>
+              <tr>
+                <td class="lbl">Tingkat</td>
+                <td class="colon">:</td>
+                <td class="val" id="${formKey}_tingkat">-</td>
+              </tr>
+            </table>
+          </div>
+
+          <table class="repertoire-table">
+            <thead>
+              <tr>
+                <th class="col-ket">KETERANGAN</th>
+                <th class="col-bahan">BAHAN/JUDUL</th>
+                <th class="col-komentar">KOMENTAR</th>
+                <th class="col-nilai">Nilai</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-ket">Tangga Nada</td>
+                <td id="${formKey}_tangga_nada"></td>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td class="col-ket">Etude 1</td>
+                <td id="${formKey}_etude_1"></td>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td class="col-ket">Etude 2</td>
+                <td id="${formKey}_etude_2"></td>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td class="col-ket">Polifon</td>
+                <td id="${formKey}_polifon"></td>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td class="col-ket">Sonatine</td>
+                <td id="${formKey}_sonatine"></td>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td class="col-ket">Lagu 1</td>
+                <td id="${formKey}_lagu_1"></td>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td class="col-ket">Lagu 2</td>
+                <td id="${formKey}_lagu_2"></td>
+                <td></td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="form-footer">
+            <div class="footer-left f_tahun_display">${tahun}</div>
+            <div class="footer-right">
+              <div><span class="f-lbl">Penguji</span><span>: <span class="f_penguji_display">${penguji}</span></span></div>
+              <div><span class="f-lbl">Hari, Tanggal</span><span>: <span class="f_tanggal_display">${tanggal}</span></span></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addPage() {
+      pageCounter++;
+      const pNum = pageCounter;
+      const topKey = `p${pNum}_top`;
+      const botKey = `p${pNum}_bot`;
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "page-wrapper";
+      wrapper.id = `page_wrapper_${pNum}`;
+
+      wrapper.innerHTML = `
+        <div class="page-toolbar">
+          <div class="page-toolbar-top">
+            <span class="page-badge">📄 Halaman ${pNum}</span>
+            <button type="button" class="btn btn-danger" onclick="removePage(${pNum})">✕ Hapus Halaman Ini</button>
+          </div>
+          <div class="page-inputs-grid">
+            <div class="student-selector-box">
+              <label>Form Atas (Halaman ${pNum}):</label>
+              <div class="selector-row">
+                <input type="text" id="search_${topKey}" placeholder="Ketik cari nama..." oninput="handleSearchInput('${topKey}', this.value)" />
+                <select id="select_${topKey}" class="student-select" onchange="handleSelectChange('${topKey}', this.value)">
+                  ${buildSelectOptionsHTML()}
+                </select>
+              </div>
+            </div>
+            <div class="student-selector-box">
+              <label>Form Bawah (Halaman ${pNum}):</label>
+              <div class="selector-row">
+                <input type="text" id="search_${botKey}" placeholder="Ketik cari nama..." oninput="handleSearchInput('${botKey}', this.value)" />
+                <select id="select_${botKey}" class="student-select" onchange="handleSelectChange('${botKey}', this.value)">
+                  ${buildSelectOptionsHTML()}
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="a4-page">
+          ${buildSingleExamFormHTML(topKey)}
+          <div class="divider-cut"></div>
+          ${buildSingleExamFormHTML(botKey)}
+        </div>
+      `;
+
+      document.getElementById("pagesContainer").appendChild(wrapper);
+      renumberPages();
+    }
+
+    function removePage(pNum) {
+      const container = document.getElementById("pagesContainer");
+      if (container.children.length <= 1) {
+        alert("Minimal harus ada 1 halaman form.");
+        return;
+      }
+      const el = document.getElementById(`page_wrapper_${pNum}`);
+      if (el) el.remove();
+      renumberPages();
+    }
+
+    function renumberPages() {
+      const wrappers = document.querySelectorAll("#pagesContainer .page-wrapper");
+      wrappers.forEach((w, idx) => {
+        const displayNum = idx + 1;
+        const badge = w.querySelector(".page-badge");
+        if (badge) badge.textContent = `📄 Halaman ${displayNum} dari ${wrappers.length}`;
+      });
+    }
+
+    function applyStudentToForm(formKey, studentObj, fallbackName = "") {
+      if (studentObj) {
+        document.getElementById(`${formKey}_nama`).textContent = studentObj.nama;
+        document.getElementById(`${formKey}_tingkat`).textContent = formatTingkat(studentObj.instrumen, studentObj.tingkat);
+        document.getElementById(`${formKey}_tangga_nada`).textContent = studentObj.tanggaNada;
+        document.getElementById(`${formKey}_etude_1`).textContent = studentObj.etude1;
+        document.getElementById(`${formKey}_etude_2`).textContent = studentObj.etude2;
+        document.getElementById(`${formKey}_polifon`).textContent = studentObj.polifon;
+        document.getElementById(`${formKey}_sonatine`).textContent = studentObj.sonatine;
+        document.getElementById(`${formKey}_lagu_1`).textContent = studentObj.lagu1;
+        document.getElementById(`${formKey}_lagu_2`).textContent = studentObj.lagu2;
+      } else {
+        document.getElementById(`${formKey}_nama`).textContent = fallbackName || "-";
+        document.getElementById(`${formKey}_tingkat`).textContent = "-";
+        document.getElementById(`${formKey}_tangga_nada`).textContent = "";
+        document.getElementById(`${formKey}_etude_1`).textContent = "";
+        document.getElementById(`${formKey}_etude_2`).textContent = "";
+        document.getElementById(`${formKey}_polifon`).textContent = "";
+        document.getElementById(`${formKey}_sonatine`).textContent = "";
+        document.getElementById(`${formKey}_lagu_1`).textContent = "";
+        document.getElementById(`${formKey}_lagu_2`).textContent = "";
+      }
+    }
+
+    function handleSelectChange(formKey, selectedId) {
+      const found = allStudents.find((s) => s.id === selectedId);
+      const searchBox = document.getElementById(`search_${formKey}`);
+      if (found) {
+        if (searchBox) searchBox.value = found.nama;
+        applyStudentToForm(formKey, found);
+      } else {
+        applyStudentToForm(formKey, null, searchBox ? searchBox.value : "");
+      }
+    }
+
+    function handleSearchInput(formKey, textValue) {
+      const q = (textValue || "").trim().toLowerCase();
+      const selectEl = document.getElementById(`select_${formKey}`);
+      const pool = getFilteredStudents();
+
+      if (!q) {
+        selectEl.value = "";
+        applyStudentToForm(formKey, null, "");
+        return;
+      }
+
+      // Cari kecocokan persis terlebih dahulu sesuai urutan tabel, lalu awalan nama, lalu mengandung kata
+      let match =
+        pool.find((s) => s.nama.toLowerCase() === q) ||
+        pool.find((s) => s.nama.toLowerCase().startsWith(q)) ||
+        pool.find((s) => s.nama.toLowerCase().includes(q));
+
+      if (match) {
+        selectEl.value = match.id;
+        applyStudentToForm(formKey, match);
+      } else {
+        selectEl.value = "";
+        applyStudentToForm(formKey, null, textValue);
+      }
+    }
+
+    function updateAllFooters() {
       const tahun = document.getElementById("inputTahun").value;
       const penguji = document.getElementById("inputPenguji").value;
       const tanggal = document.getElementById("inputTanggal").value;
@@ -761,21 +1003,10 @@
       document.querySelectorAll(".f_tanggal_display").forEach((el) => (el.textContent = tanggal));
     }
 
-    function resetForm() {
-      document.getElementById("inputNama1").value = "";
-      document.getElementById("inputNama2").value = "";
-      fillExamForm("f1", "");
-      fillExamForm("f2", "");
-    }
-
-    document.getElementById("inputNama1").addEventListener("input", (e) => fillExamForm("f1", e.target.value));
-    document.getElementById("inputNama2").addEventListener("input", (e) => fillExamForm("f2", e.target.value));
-    document.getElementById("inputTahun").addEventListener("input", updateFooterText);
-    document.getElementById("inputPenguji").addEventListener("input", updateFooterText);
-    document.getElementById("inputTanggal").addEventListener("input", updateFooterText);
-
-    // Muat data saat halaman dibuka
-    window.addEventListener("DOMContentLoaded", loadGoogleSheetData);
+    window.addEventListener("DOMContentLoaded", () => {
+      addPage(); // Buat Halaman 1 secara otomatis
+      loadAllSheets(); // Muat data dari ke-4 sheet
+    });
   </script>
 </body>
 </html>

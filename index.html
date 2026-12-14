@@ -272,7 +272,7 @@
       color: #b71c1c;
     }
 
-    /* ==================== SESI PANTAUAN / INPUT NILAI ==================== */
+    /* ==================== SESI INPUT NILAI & PERSENTASE ==================== */
     .grading-section {
       max-width: 1220px;
       margin: 0 auto 26px auto;
@@ -931,7 +931,7 @@
       <strong>Gr. VI ++</strong>: <code>VES</code>, <code>OLD</code> &nbsp;|&nbsp;
       <strong>Min In</strong>: <code>LLS</code>, <code>UNO</code>, <code>TLO</code>
       <br />
-      <em>Data tersimpan langsung di web ini &amp; persentase dihitung otomatis tanpa perlu membuka tab Spreadsheet.</em>
+      <em>Data di sistem tetap menjadi acuan &amp; bisa diubah kapan saja; sinkronisasi memperbarui Spreadsheet agar mengikuti sistem.</em>
     </div>
 
     <div class="btn-actions">
@@ -940,8 +940,8 @@
         <button type="button" class="btn btn-secondary" onclick="loadAllData()">↻ Refresh Data & Nilai</button>
       </div>
       <div class="btn-group-left hidden" id="nilaiActionsLeft">
-        <button type="button" class="btn btn-secondary" onclick="syncRekapFromSpreadsheet(true)">↻ Tarik Nilai Terbaru</button>
-        <button type="button" class="btn btn-add hidden" id="btnRekapSheet" onclick="rekapNilaiToSpreadsheet()">📤 Sinkron ke Apps Script</button>
+        <button type="button" class="btn btn-secondary" onclick="syncRekapFromSpreadsheet(true)">↻ Tarik Slot Kosong</button>
+        <button type="button" class="btn btn-add hidden" id="btnRekapSheet" onclick="rekapNilaiToSpreadsheet()">📤 Sinkron ke Spreadsheet</button>
         <button type="button" class="btn btn-secondary hidden" id="btnExportCsv" onclick="exportScoresCSV()">⬇️ Export CSV Persentase</button>
         <button type="button" class="btn btn-danger hidden" id="btnResetLocal" onclick="clearAllScores()">🗑️ Reset Lokal</button>
       </div>
@@ -953,12 +953,12 @@
     <div id="rekapFeedback" class="rekap-feedback hidden"></div>
   </div>
 
-  <!-- MODE VIEWER / FORM CETAK A4 -->
+  <!-- MODE FORM CETAK A4 -->
   <div id="formModeContainer">
     <div id="pagesContainer"></div>
   </div>
 
-  <!-- MODE PANTAUAN / INPUT NILAI & PERSENTASE -->
+  <!-- MODE INPUT NILAI & PERSENTASE -->
   <div id="nilaiModeContainer" class="grading-section hidden">
     <div class="grading-top-bar">
       <h3 id="gradingTitle">Nilai Berjalan & Persentase Langsung per Murid</h3>
@@ -1062,7 +1062,7 @@
 
     // Ganti PIN sesuai ADMIN_PIN pada Code.gs
     const EXPECTED_ADMIN_PIN = "YMJ2026";
-    // Tempelkan URL Web App Apps Script (/exec) di sini agar sinkron otomatis ke semua perangkat
+    // Tempelkan URL Web App Apps Script (/exec) di sini jika ingin langsung terisi otomatis
     const DEFAULT_APPS_SCRIPT_URL = "";
 
     const SCORE_FIELDS = [
@@ -1080,6 +1080,30 @@
     let pageCounter = 0;
     let isAdmin = false;
     let activeAdminPin = "";
+
+    // Kunci yang pernah diisi/diubah di sistem: tidak pernah ditimpa balik oleh hasil tarik sheet
+    const systemOwnedKeys = new Set();
+    let autoPushTimer = null;
+    let isSyncingNow = false;
+
+    function hasAnyValueInScoreObj(obj) {
+      if (!obj) return false;
+      const hasNum = SCORE_FIELDS.some(
+        (f) => obj[f.key] !== undefined && obj[f.key] !== null && String(obj[f.key]).trim() !== ""
+      );
+      const hasKom = Boolean(obj.komentar && String(obj.komentar).trim() !== "");
+      return hasNum || hasKom;
+    }
+
+    function registerExistingSystemKeys() {
+      Object.keys(scoresMap || {}).forEach((k) => {
+        if (hasAnyValueInScoreObj(scoresMap[k])) {
+          systemOwnedKeys.add(k);
+        }
+      });
+    }
+
+    registerExistingSystemKeys();
 
     function getJuriListForSheet(sheetName) {
       return JURI_BY_SHEET[sheetName] || ALL_JURI_CODES;
@@ -1169,7 +1193,7 @@
       const cfg = loadAdminConfig();
 
       if (isAdmin) {
-        roleBadge.textContent = "🛡️ Mode Admin (Input & Rekap Aktif)";
+        roleBadge.textContent = "🛡️ Mode Admin (Input & Sinkron Aktif)";
         roleBadge.className = "role-badge admin";
         tabNilaiBtn.textContent = "✍️ Sesi Input Nilai & % (Admin)";
         viewerLoginBox.classList.add("hidden");
@@ -1216,7 +1240,7 @@
       );
       document.getElementById("adminPinInput").value = "";
       applyRoleUI();
-      showFeedback("Login Admin berhasil. Nilai tersimpan langsung di sini & persentase dihitung otomatis.");
+      showFeedback("Login Admin berhasil. Data di sistem tetap bisa diubah kapan saja & Spreadsheet mengikuti sistem.");
     }
 
     function logoutAdmin() {
@@ -1224,7 +1248,7 @@
       activeAdminPin = "";
       sessionStorage.removeItem(ADMIN_SESSION_KEY);
       applyRoleUI();
-      showFeedback("Keluar dari Mode Admin. Input nilai dikunci (hanya bisa melihat nilai berjalan & persentase).");
+      showFeedback("Keluar dari Mode Admin.");
     }
 
     function loadScoresFromStorage() {
@@ -1559,11 +1583,16 @@
       cabSelect.innerHTML = html;
     }
 
+    // Menarik data dari sheet HANYA untuk slot yang kosong di sistem;
+    // data di sistem tidak pernah diubah/ditimpa oleh hasil sinkronisasi sheet.
     async function syncRekapFromSpreadsheet(notifyUser = false) {
+      registerExistingSystemKeys();
+      if (isSyncingNow) return;
+
       const scriptUrl = getActiveScriptUrl();
       if (!scriptUrl) {
         if (notifyUser) {
-          showFeedback("URL Apps Script belum diisi. Menampilkan nilai cache lokal yang tersimpan di halaman ini.", true);
+          showFeedback("URL Apps Script belum diisi. Menampilkan data sistem saat ini.", true);
         }
         return;
       }
@@ -1575,13 +1604,21 @@
         });
         const data = await resp.json();
         if (data && data.ok && Array.isArray(data.records)) {
+          let addedEmptySlot = false;
+
           data.records.forEach((rec) => {
             if (!rec.id) return;
             const juriCode = (rec.juri || "").trim().toUpperCase();
             const k = juriCode ? makeScoreKey(rec.id, juriCode) : rec.key;
             if (!k) return;
 
-            scoresMap[k] = {
+            // Pertahankan angka di sistem: jangan timpa kunci yang sudah ada/diisi di sistem
+            if (systemOwnedKeys.has(k) || hasAnyValueInScoreObj(scoresMap[k])) {
+              systemOwnedKeys.add(k);
+              return;
+            }
+
+            const incomingObj = {
               tanggaNada: rec.tanggaNada ?? "",
               etude1: rec.etude1 ?? "",
               etude2: rec.etude2 ?? "",
@@ -1591,17 +1628,26 @@
               lagu2: rec.lagu2 ?? "",
               komentar: rec.komentar ?? ""
             };
+
+            if (hasAnyValueInScoreObj(incomingObj)) {
+              scoresMap[k] = incomingObj;
+              addedEmptySlot = true;
+            }
           });
-          saveScoresToStorage();
-          renderGradingTable();
-          refreshAllActiveForms();
+
+          if (addedEmptySlot) {
+            saveScoresToStorage();
+            renderGradingTable();
+            refreshAllActiveForms();
+          }
+
           if (notifyUser) {
-            showFeedback(`✓ Nilai & persentase diperbarui (${data.records.length} data juri).`);
+            showFeedback("✓ Slot kosong diselaraskan. Angka di sistem tetap utuh sesuai inputan Anda.");
           }
         }
       } catch (err) {
         if (notifyUser) {
-          showFeedback(`Gagal menarik data terbaru: ${err.message}`, true);
+          showFeedback(`Gagal menyelaraskan data: ${err.message}`, true);
         }
       }
     }
@@ -2103,13 +2149,49 @@
       return String(str).replace(/"/g, "&quot;");
     }
 
+    function scheduleAutoPushToServer() {
+      if (!isAdmin) return;
+      const scriptUrl = getActiveScriptUrl();
+      if (!scriptUrl) return;
+
+      if (autoPushTimer) clearTimeout(autoPushTimer);
+      autoPushTimer = setTimeout(async () => {
+        if (isSyncingNow) return;
+        const { records, combinedRecords } = buildPayloadsForRekap();
+        if (records.length === 0) return;
+
+        isSyncingNow = true;
+        try {
+          const resp = await fetch(scriptUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              pin: activeAdminPin,
+              records: records,
+              combinedRecords: combinedRecords
+            })
+          });
+          const result = await resp.json();
+          if (result && result.ok) {
+            showFeedback(`⚡ Tersinkron ke Spreadsheet (${result.updatedAt}). Nilai di sistem tetap bebas diubah.`);
+          }
+        } catch (e) {
+          // Abaikan error jaringan sementara saat auto-sync latar belakang
+        } finally {
+          isSyncingNow = false;
+        }
+      }, 1500);
+    }
+
     function onScoreChange(studentId, juriCode, fieldKey, val) {
       if (!isAdmin) return;
+      const scKey = makeScoreKey(studentId, juriCode);
+      systemOwnedKeys.add(scKey);
+
       const sc = getScoreObj(studentId, juriCode);
       sc[fieldKey] = val;
       saveScoresToStorage();
 
-      const scKey = makeScoreKey(studentId, juriCode);
       const avg = computeAverage(sc);
       const predikat = getPredikatNilai(avg);
       const badgeCls = getPredikatBadgeClass(predikat);
@@ -2133,14 +2215,19 @@
 
       updateGradingSummary(getCurrentlyDisplayedStudents());
       refreshAllActiveForms();
+      scheduleAutoPushToServer();
     }
 
     function onCommentChange(studentId, juriCode, val) {
       if (!isAdmin) return;
+      const scKey = makeScoreKey(studentId, juriCode);
+      systemOwnedKeys.add(scKey);
+
       const sc = getScoreObj(studentId, juriCode);
       sc.komentar = val;
       saveScoresToStorage();
       refreshAllActiveForms();
+      scheduleAutoPushToServer();
     }
 
     function getCurrentlyDisplayedStudents() {
@@ -2215,6 +2302,7 @@
       if (!isAdmin) return;
       if (!confirm("Hapus semua nilai dan komentar yang tersimpan di browser ini?")) return;
       scoresMap = {};
+      systemOwnedKeys.clear();
       saveScoresToStorage();
       renderGradingTable();
       refreshAllActiveForms();
@@ -2313,13 +2401,19 @@
         return;
       }
 
+      if (autoPushTimer) {
+        clearTimeout(autoPushTimer);
+        autoPushTimer = null;
+      }
+
+      registerExistingSystemKeys();
       saveScoresToStorage();
       renderGradingTable();
       refreshAllActiveForms();
 
       const scriptUrl = getActiveScriptUrl();
       if (!scriptUrl) {
-        showFeedback("✓ Data & persentase tersimpan langsung di halaman ini (URL Apps Script belum diisi untuk sinkron cloud).");
+        showFeedback("✓ Data & persentase tersimpan di sistem (URL Apps Script belum diisi untuk sinkron ke Spreadsheet).");
         return;
       }
 
@@ -2333,6 +2427,7 @@
       const prevText = btn.textContent;
       btn.disabled = true;
       btn.textContent = "⏳ Menyinkronkan...";
+      isSyncingNow = true;
 
       try {
         const resp = await fetch(scriptUrl, {
@@ -2347,13 +2442,14 @@
 
         const result = await resp.json();
         if (result && result.ok) {
-          showFeedback(`✓ Data tetap tersedia di sini & tersinkron ke server (${result.updatedAt}).`);
+          showFeedback(`✓ Spreadsheet diperbarui mengikuti sistem (${result.updatedAt}). Nilai di sistem tetap bebas diubah.`);
         } else {
           showFeedback(`Gagal sinkron: ${(result && result.error) || "Respons tidak valid"}`, true);
         }
       } catch (err) {
         showFeedback(`Gagal terhubung ke Apps Script: ${err.message}`, true);
       } finally {
+        isSyncingNow = false;
         btn.disabled = false;
         btn.textContent = prevText;
       }
@@ -2421,10 +2517,10 @@
     }
 
     setInterval(() => {
-      if (document.visibilityState === "visible" && getActiveScriptUrl()) {
+      if (document.visibilityState === "visible" && getActiveScriptUrl() && !isSyncingNow) {
         syncRekapFromSpreadsheet(false);
       }
-    }, 10000);
+    }, 4000);
 
     window.addEventListener("DOMContentLoaded", () => {
       populateJuriFilterOptions();
@@ -2438,147 +2534,6 @@
       addPage();
       loadAllData();
     });
-    let autoPushTimer = null;
-let isSyncingNow = false;
-
-// Jadwalkan kirim otomatis ke Apps Script setelah Admin berhenti mengetik (1.5 detik)
-function scheduleAutoPushToServer() {
-  if (!isAdmin) return;
-  const scriptUrl = getActiveScriptUrl();
-  if (!scriptUrl) return;
-
-  if (autoPushTimer) clearTimeout(autoPushTimer);
-  autoPushTimer = setTimeout(async () => {
-    if (isSyncingNow) return;
-    const { records, combinedRecords } = buildPayloadsForRekap();
-    if (records.length === 0) return;
-
-    isSyncingNow = true;
-    try {
-      const resp = await fetch(scriptUrl, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          pin: activeAdminPin,
-          records: records,
-          combinedRecords: combinedRecords
-        })
-      });
-      const result = await resp.json();
-      if (result && result.ok) {
-        showFeedback(`⚡ Auto-sync terkirim (${result.updatedAt})`);
-      }
-    } catch (e) {
-      // Abaikan error jaringan sementara saat auto-sync latar belakang
-    } finally {
-      isSyncingNow = false;
-    }
-  }, 1500);
-}
-
-// Kaitkan ke perubahan nilai & komentar saat Mode Admin aktif
-const _origOnScoreChange = window.onScoreChange;
-window.onScoreChange = function (studentId, juriCode, fieldKey, val) {
-  _origOnScoreChange(studentId, juriCode, fieldKey, val);
-  scheduleAutoPushToServer();
-};
-
-const _origOnCommentChange = window.onCommentChange;
-window.onCommentChange = function (studentId, juriCode, val) {
-  _origOnCommentChange(studentId, juriCode, val);
-  scheduleAutoPushToServer();
-};
-
-// Tarik data lebih cepat (tiap 4 detik) saat halaman terbuka dan tidak sedang mengirim data
-setInterval(() => {
-  if (
-    document.visibilityState === "visible" &&
-    getActiveScriptUrl() &&
-    !isSyncingNow
-  ) {
-    syncRekapFromSpreadsheet(false);
-  }
-}, 4000);
-const recentAdminEditAt = {};
-
-const _baseScoreChange = window.onScoreChange;
-window.onScoreChange = function (studentId, juriCode, fieldKey, val) {
-  const k = makeScoreKey(studentId, juriCode);
-  recentAdminEditAt[k] = Date.now();
-  _baseScoreChange(studentId, juriCode, fieldKey, val);
-  if (typeof scheduleAutoPushToServer === "function") {
-    scheduleAutoPushToServer();
-  }
-};
-
-const _baseCommentChange = window.onCommentChange;
-window.onCommentChange = function (studentId, juriCode, val) {
-  const k = makeScoreKey(studentId, juriCode);
-  recentAdminEditAt[k] = Date.now();
-  _baseCommentChange(studentId, juriCode, val);
-  if (typeof scheduleAutoPushToServer === "function") {
-    scheduleAutoPushToServer();
-  }
-};
-
-window.syncRekapFromSpreadsheet = async function (notifyUser = false) {
-  const scriptUrl = getActiveScriptUrl();
-  if (!scriptUrl) {
-    if (notifyUser) showFeedback("URL Apps Script belum diisi.", true);
-    return;
-  }
-  if (typeof isSyncingNow !== "undefined" && isSyncingNow) return;
-
-  try {
-    const sep = scriptUrl.includes("?") ? "&" : "?";
-    const resp = await fetch(`${scriptUrl}${sep}action=getRekap&_=${Date.now()}`, {
-      cache: "no-store"
-    });
-    const data = await resp.json();
-    if (data && data.ok && Array.isArray(data.records)) {
-      const now = Date.now();
-      let changed = false;
-
-      data.records.forEach((rec) => {
-        if (!rec.id) return;
-        const juriCode = (rec.juri || "").trim().toUpperCase();
-        const k = juriCode ? makeScoreKey(rec.id, juriCode) : rec.key;
-        if (!k) return;
-
-        // Jangan timpa perubahan yang baru diedit Admin di sistem
-        if (isAdmin && recentAdminEditAt[k] && now - recentAdminEditAt[k] < 10000) {
-          return;
-        }
-
-        scoresMap[k] = {
-          tanggaNada: rec.tanggaNada ?? "",
-          etude1: rec.etude1 ?? "",
-          etude2: rec.etude2 ?? "",
-          polifon: rec.polifon ?? "",
-          sonatine: rec.sonatine ?? "",
-          lagu1: rec.lagu1 ?? "",
-          lagu2: rec.lagu2 ?? "",
-          komentar: rec.komentar ?? ""
-        };
-        changed = true;
-      });
-
-      if (changed) {
-        saveScoresToStorage();
-        renderGradingTable();
-        refreshAllActiveForms();
-      }
-
-      if (notifyUser) {
-        showFeedback(`✓ Data disinkronkan (${data.records.length} data juri). Nilai di sistem tetap bisa diubah kapan saja.`);
-      }
-    }
-  } catch (err) {
-    if (notifyUser) {
-      showFeedback(`Gagal menarik data: ${err.message}`, true);
-    }
-  }
-};
   </script>
 </body>
 </html>

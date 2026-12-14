@@ -324,9 +324,9 @@
 
     .summary-strip {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
 
     .summary-card {
@@ -336,6 +336,11 @@
       padding: 10px 12px;
     }
 
+    .summary-card.highlight-pct {
+      background: #eef2ff;
+      border-color: #c5cae9;
+    }
+
     .summary-card .s-label {
       font-size: 11.5px;
       color: #555;
@@ -343,9 +348,34 @@
     }
 
     .summary-card .s-val {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: bold;
       color: #1a237e;
+    }
+
+    .percentage-breakdown-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      background: #f1f5f9;
+      border-radius: 8px;
+      padding: 9px 14px;
+      margin-bottom: 16px;
+      font-size: 12px;
+      color: #263238;
+    }
+
+    .percentage-breakdown-bar strong {
+      color: #1a237e;
+    }
+
+    .pct-pill {
+      background: #ffffff;
+      border: 1px solid #cfd8dc;
+      border-radius: 16px;
+      padding: 3px 10px;
+      font-weight: bold;
     }
 
     .grading-table-wrap {
@@ -766,6 +796,9 @@
       .global-settings {
         grid-template-columns: 1fr 1fr;
       }
+      .summary-strip {
+        grid-template-columns: 1fr 1fr;
+      }
       .page-inputs-grid {
         grid-template-columns: 1fr;
       }
@@ -833,7 +866,7 @@
     <div class="top-bar-row">
       <div class="mode-tabs">
         <button type="button" id="tabFormBtn" class="tab-btn active" onclick="switchMode('form')">📄 Form Cetak Ujian (PDF)</button>
-        <button type="button" id="tabNilaiBtn" class="tab-btn" onclick="switchMode('nilai')">📊 Nilai Berjalan / Input Nilai</button>
+        <button type="button" id="tabNilaiBtn" class="tab-btn" onclick="switchMode('nilai')">📊 Nilai Berjalan & Persentase</button>
       </div>
 
       <div class="admin-box" id="viewerAdminLoginBox">
@@ -898,7 +931,7 @@
       <strong>Gr. VI ++</strong>: <code>VES</code>, <code>OLD</code> &nbsp;|&nbsp;
       <strong>Min In</strong>: <code>LLS</code>, <code>UNO</code>, <code>TLO</code>
       <br />
-      <em>Semua nilai juri pada 1 murid otomatis digabungkan menjadi <strong>1 Nilai Akhir Gabungan</strong> (rata-rata dari seluruh juri penilai murid tersebut).</em>
+      <em>Data tersimpan langsung di web ini &amp; persentase dihitung otomatis tanpa perlu membuka tab Spreadsheet.</em>
     </div>
 
     <div class="btn-actions">
@@ -908,8 +941,8 @@
       </div>
       <div class="btn-group-left hidden" id="nilaiActionsLeft">
         <button type="button" class="btn btn-secondary" onclick="syncRekapFromSpreadsheet(true)">↻ Tarik Nilai Terbaru</button>
-        <button type="button" class="btn btn-add hidden" id="btnRekapSheet" onclick="rekapNilaiToSpreadsheet()">📤 Rekap Nilai & Gabungan ke Spreadsheet</button>
-        <button type="button" class="btn btn-secondary hidden" id="btnExportCsv" onclick="exportScoresCSV()">⬇️ Export CSV Gabungan</button>
+        <button type="button" class="btn btn-add hidden" id="btnRekapSheet" onclick="rekapNilaiToSpreadsheet()">📤 Sinkron ke Apps Script</button>
+        <button type="button" class="btn btn-secondary hidden" id="btnExportCsv" onclick="exportScoresCSV()">⬇️ Export CSV Persentase</button>
         <button type="button" class="btn btn-danger hidden" id="btnResetLocal" onclick="clearAllScores()">🗑️ Reset Lokal</button>
       </div>
       <div class="btn-group-right">
@@ -925,10 +958,10 @@
     <div id="pagesContainer"></div>
   </div>
 
-  <!-- MODE PANTAUAN / INPUT NILAI -->
+  <!-- MODE PANTAUAN / INPUT NILAI & PERSENTASE -->
   <div id="nilaiModeContainer" class="grading-section hidden">
     <div class="grading-top-bar">
-      <h3 id="gradingTitle">Nilai Berjalan Peserta Ujian (Gabungan Multi-Juri)</h3>
+      <h3 id="gradingTitle">Nilai Berjalan & Persentase Langsung per Murid</h3>
       <span id="viewerReadonlyNote" class="readonly-note">🔒 Mode Lihat Saja — Hanya Admin yang dapat menginput atau mengubah nilai</span>
       <div class="grading-search-row">
         <input type="text" id="gradingSearchInput" placeholder="Cari nama peserta..." oninput="renderGradingTable()" />
@@ -937,21 +970,33 @@
 
     <div class="summary-strip">
       <div class="summary-card">
-        <div class="s-label">Total Murid Ditampilkan</div>
+        <div class="s-label">Total Murid</div>
         <div class="s-val" id="statTotalPeserta">0</div>
       </div>
-      <div class="summary-card">
-        <div class="s-label">Murid Sudah Dinilai</div>
-        <div class="s-val" id="statSudahDinilai">0</div>
+      <div class="summary-card highlight-pct">
+        <div class="s-label">% Sudah Dinilai</div>
+        <div class="s-val" id="statPctDinilai">0%</div>
+      </div>
+      <div class="summary-card highlight-pct">
+        <div class="s-label">% Lulus (Grade A &amp; B)</div>
+        <div class="s-val" id="statPctLulus">0%</div>
       </div>
       <div class="summary-card">
-        <div class="s-label">Rata-Rata Gabungan Keseluruhan</div>
+        <div class="s-label">Rata-Rata Gabungan (%)</div>
         <div class="s-val" id="statRataKeseluruhan">-</div>
       </div>
       <div class="summary-card">
-        <div class="s-label">Nilai Gabungan Tertinggi / Terendah</div>
+        <div class="s-label">Tertinggi / Terendah</div>
         <div class="s-val" id="statMinMax">-</div>
       </div>
+    </div>
+
+    <div class="percentage-breakdown-bar" id="percentageBreakdownBar">
+      <strong>Persentase Predikat (dari yang dinilai):</strong>
+      <span class="pct-pill" id="pctGradeA">A+/A/A-: 0%</span>
+      <span class="pct-pill" id="pctGradeB">B+/B/B-: 0%</span>
+      <span class="pct-pill" id="pctGradeC">C+/C/C-: 0%</span>
+      <span class="pct-pill" id="pctGradeD">D: 0%</span>
     </div>
 
     <div class="grading-table-wrap">
@@ -973,7 +1018,7 @@
             <th style="width:62px;">Rata Juri</th>
             <th style="width:68px;">Pred. Juri</th>
             <th style="width:140px;">Komentar Juri</th>
-            <th style="width:130px; background:#0d47a1;">Nilai Akhir Gabungan (1 Murid)</th>
+            <th style="width:145px; background:#0d47a1;">Nilai Akhir &amp; % (1 Murid)</th>
             <th style="width:72px;">Ke Form</th>
           </tr>
         </thead>
@@ -1017,7 +1062,7 @@
 
     // Ganti PIN sesuai ADMIN_PIN pada Code.gs
     const EXPECTED_ADMIN_PIN = "YMJ2026";
-    // Tempelkan URL Web App Apps Script (/exec) di sini agar otomatis terhubung untuk semua pengguna
+    // Tempelkan URL Web App Apps Script (/exec) di sini agar sinkron otomatis ke semua perangkat
     const DEFAULT_APPS_SCRIPT_URL = "";
 
     const SCORE_FIELDS = [
@@ -1031,7 +1076,6 @@
     ];
 
     let allStudents = [];
-    // scoresMap disimpan per kunci: `${studentId}__${juriCode}`
     let scoresMap = loadScoresFromStorage();
     let pageCounter = 0;
     let isAdmin = false;
@@ -1044,6 +1088,12 @@
     function makeScoreKey(studentId, juriCode) {
       const cleanJuri = String(juriCode || "").trim().toUpperCase();
       return `${studentId}__${cleanJuri}`;
+    }
+
+    function formatPct(num) {
+      if (num === null || num === undefined || isNaN(num)) return "0%";
+      const rounded = Number(num.toFixed(1));
+      return `${rounded}%`;
     }
 
     function populateJuriFilterOptions() {
@@ -1121,11 +1171,11 @@
       if (isAdmin) {
         roleBadge.textContent = "🛡️ Mode Admin (Input & Rekap Aktif)";
         roleBadge.className = "role-badge admin";
-        tabNilaiBtn.textContent = "✍️ Sesi Input Nilai (Admin)";
+        tabNilaiBtn.textContent = "✍️ Sesi Input Nilai & % (Admin)";
         viewerLoginBox.classList.add("hidden");
         adminSessionBox.classList.remove("hidden");
         readonlyNote.classList.add("hidden");
-        gradingTitle.textContent = "Sesi Input Nilai Multi-Juri & Rata-Rata Gabungan per Murid (Admin)";
+        gradingTitle.textContent = "Sesi Input Nilai Multi-Juri & Persentase Langsung (Admin)";
         btnRekap.classList.remove("hidden");
         btnCsv.classList.remove("hidden");
         btnReset.classList.remove("hidden");
@@ -1133,11 +1183,11 @@
       } else {
         roleBadge.textContent = "👁️ Mode Viewer (Lihat Nilai Berjalan — Read-Only)";
         roleBadge.className = "role-badge";
-        tabNilaiBtn.textContent = "📊 Lihat Nilai Berjalan";
+        tabNilaiBtn.textContent = "📊 Nilai Berjalan & Persentase";
         viewerLoginBox.classList.remove("hidden");
         adminSessionBox.classList.add("hidden");
         readonlyNote.classList.remove("hidden");
-        gradingTitle.textContent = "Pantauan Nilai Berjalan & Rata-Rata Gabungan per Murid (Read-Only)";
+        gradingTitle.textContent = "Pantauan Nilai Berjalan & Persentase Langsung (Read-Only)";
         btnRekap.classList.add("hidden");
         btnCsv.classList.add("hidden");
         btnReset.classList.add("hidden");
@@ -1166,7 +1216,7 @@
       );
       document.getElementById("adminPinInput").value = "";
       applyRoleUI();
-      showFeedback("Login Admin berhasil. Semua nilai juri per murid otomatis digabungkan menjadi 1 nilai rata-rata akhir.");
+      showFeedback("Login Admin berhasil. Nilai tersimpan langsung di sini & persentase dihitung otomatis.");
     }
 
     function logoutAdmin() {
@@ -1174,7 +1224,7 @@
       activeAdminPin = "";
       sessionStorage.removeItem(ADMIN_SESSION_KEY);
       applyRoleUI();
-      showFeedback("Keluar dari Mode Admin. Input nilai dikunci (hanya bisa melihat nilai berjalan).");
+      showFeedback("Keluar dari Mode Admin. Input nilai dikunci (hanya bisa melihat nilai berjalan & persentase).");
     }
 
     function loadScoresFromStorage() {
@@ -1221,9 +1271,6 @@
       return Number((sum / nums.length).toFixed(2));
     }
 
-    /**
-     * Menggabungkan nilai dari semua juri pada 1 murid menjadi 1 nilai rata-rata akhir
-     */
     function computeStudentCombinedData(studentObj) {
       const gradeJuris = getJuriListForSheet(studentObj.sheet);
       const juriAverages = [];
@@ -1272,6 +1319,7 @@
         rincianJuri: juriDetails.join(" | "),
         items: combinedItems,
         finalAverage: finalAvg,
+        percentageScore: finalAvg !== null ? formatPct(finalAvg) : "-",
         predikatAkhir: getPredikatNilai(finalAvg),
         komentarGabungan: commentsArr.join(" ; ")
       };
@@ -1515,14 +1563,16 @@
       const scriptUrl = getActiveScriptUrl();
       if (!scriptUrl) {
         if (notifyUser) {
-          showFeedback("URL Apps Script belum diisi. Menampilkan nilai cache lokal yang tersedia.", true);
+          showFeedback("URL Apps Script belum diisi. Menampilkan nilai cache lokal yang tersimpan di halaman ini.", true);
         }
         return;
       }
 
       try {
         const sep = scriptUrl.includes("?") ? "&" : "?";
-        const resp = await fetch(`${scriptUrl}${sep}action=getRekap&_=${Date.now()}`);
+        const resp = await fetch(`${scriptUrl}${sep}action=getRekap&_=${Date.now()}`, {
+          cache: "no-store"
+        });
         const data = await resp.json();
         if (data && data.ok && Array.isArray(data.records)) {
           data.records.forEach((rec) => {
@@ -1531,29 +1581,27 @@
             const k = juriCode ? makeScoreKey(rec.id, juriCode) : rec.key;
             if (!k) return;
 
-            if (!isAdmin || !scoresMap[k]) {
-              scoresMap[k] = {
-                tanggaNada: rec.tanggaNada ?? "",
-                etude1: rec.etude1 ?? "",
-                etude2: rec.etude2 ?? "",
-                polifon: rec.polifon ?? "",
-                sonatine: rec.sonatine ?? "",
-                lagu1: rec.lagu1 ?? "",
-                lagu2: rec.lagu2 ?? "",
-                komentar: rec.komentar ?? ""
-              };
-            }
+            scoresMap[k] = {
+              tanggaNada: rec.tanggaNada ?? "",
+              etude1: rec.etude1 ?? "",
+              etude2: rec.etude2 ?? "",
+              polifon: rec.polifon ?? "",
+              sonatine: rec.sonatine ?? "",
+              lagu1: rec.lagu1 ?? "",
+              lagu2: rec.lagu2 ?? "",
+              komentar: rec.komentar ?? ""
+            };
           });
           saveScoresToStorage();
           renderGradingTable();
           refreshAllActiveForms();
           if (notifyUser) {
-            showFeedback(`✓ Nilai berjalan disinkronkan dari Spreadsheet (${data.records.length} baris juri).`);
+            showFeedback(`✓ Nilai & persentase diperbarui (${data.records.length} data juri).`);
           }
         }
       } catch (err) {
         if (notifyUser) {
-          showFeedback(`Gagal menarik nilai dari Spreadsheet: ${err.message}`, true);
+          showFeedback(`Gagal menarik data terbaru: ${err.message}`, true);
         }
       }
     }
@@ -1843,7 +1891,6 @@
         const gradeJuris = getJuriListForSheet(studentObj.sheet);
 
         if (selectedJuri !== "ALL" && gradeJuris.includes(selectedJuri)) {
-          // Tampilkan nilai khusus 1 juri yang dipilih
           const sc = scoresMap[makeScoreKey(studentObj.id, selectedJuri)] || {};
           SCORE_FIELDS.forEach((f) => {
             const nilCell = document.getElementById(`${formKey}_nil_${f.formId}`);
@@ -1858,10 +1905,9 @@
           const avg = computeAverage(sc);
           const predikat = getPredikatNilai(avg);
           if (hasilEl) {
-            hasilEl.textContent = avg !== null ? `Juri ${selectedJuri}: ${avg} (${predikat})` : `Juri: ${selectedJuri}`;
+            hasilEl.textContent = avg !== null ? `Juri ${selectedJuri}: ${avg} (${formatPct(avg)}, ${predikat})` : `Juri: ${selectedJuri}`;
           }
         } else {
-          // Tampilkan 1 Nilai Rata-Rata Gabungan dari seluruh juri penilai murid ini
           const comb = computeStudentCombinedData(studentObj);
           SCORE_FIELDS.forEach((f) => {
             const nilCell = document.getElementById(`${formKey}_nil_${f.formId}`);
@@ -1876,7 +1922,7 @@
           }
           if (hasilEl) {
             if (comb.finalAverage !== null) {
-              hasilEl.textContent = `Nilai Akhir: ${comb.finalAverage} (${comb.predikatAkhir}) [${comb.rincianJuri}]`;
+              hasilEl.textContent = `Nilai Akhir: ${comb.finalAverage} (${comb.percentageScore}, ${comb.predikatAkhir}) [${comb.rincianJuri}]`;
             } else {
               hasilEl.textContent = `Juri: ${comb.juriList}`;
             }
@@ -1960,7 +2006,18 @@
       document.querySelectorAll(".f_tanggal_display").forEach((el) => (el.textContent = tanggal));
     }
 
-    /* ==================== FUNGSI PANTAUAN & INPUT NILAI MULTI-JURI (GABUNG PER MURID) ==================== */
+    function buildCombinedCellHTML(comb) {
+      const combBadgeCls = getPredikatBadgeClass(comb.predikatAkhir);
+      const pctText = comb.finalAverage !== null ? ` (${comb.percentageScore})` : "";
+      return `
+        <div class="combined-score-box">
+          <span class="combined-val">${comb.finalAverage !== null ? comb.finalAverage + pctText : "-"}</span>
+          <span class="grade-pill ${combBadgeCls}">${comb.predikatAkhir}</span>
+          <span class="combined-sub">${comb.rincianJuri || "Belum ada nilai"}</span>
+        </div>
+      `;
+    }
+
     function renderGradingTable() {
       const tbody = document.getElementById("gradingTableBody");
       const selectedJuri = document.getElementById("filterJuri").value;
@@ -1988,7 +2045,6 @@
         const groupClass = sIdx % 2 === 0 ? "student-group-even" : "student-group-odd";
         const spanCount = jurisToShow.length;
         const comb = computeStudentCombinedData(s);
-        const combBadgeCls = getPredikatBadgeClass(comb.predikatAkhir);
 
         jurisToShow.forEach((jCode, jIdx) => {
           const scKey = makeScoreKey(s.id, jCode);
@@ -2028,11 +2084,7 @@
 
           if (jIdx === 0) {
             html += `<td rowspan="${spanCount}" class="combined-col-cell" id="comb_${CSS.escape(s.id)}">
-              <div class="combined-score-box">
-                <span class="combined-val">${comb.finalAverage !== null ? comb.finalAverage : "-"}</span>
-                <span class="grade-pill ${combBadgeCls}">${comb.predikatAkhir}</span>
-                <span class="combined-sub">${comb.rincianJuri || "Belum ada nilai"}</span>
-              </div>
+              ${buildCombinedCellHTML(comb)}
             </td>`;
             html += `<td rowspan="${spanCount}" style="text-align:center;">
               <button type="button" class="btn-mini" onclick="sendStudentToFirstForm('${s.id}')">Ke Form</button>
@@ -2057,7 +2109,6 @@
       sc[fieldKey] = val;
       saveScoresToStorage();
 
-      // Update sel rata-rata juri ini
       const scKey = makeScoreKey(studentId, juriCode);
       const avg = computeAverage(sc);
       const predikat = getPredikatNilai(avg);
@@ -2071,24 +2122,17 @@
         predCell.innerHTML = `<span class="grade-pill ${badgeCls}">${predikat}</span>`;
       }
 
-      // Update sel Nilai Akhir Gabungan 1 Murid
       const studentObj = allStudents.find((s) => s.id === studentId);
       if (studentObj) {
         const comb = computeStudentCombinedData(studentObj);
-        const combBadgeCls = getPredikatBadgeClass(comb.predikatAkhir);
         const combCell = document.getElementById(`comb_${CSS.escape(studentId)}`);
         if (combCell) {
-          combCell.innerHTML = `
-            <div class="combined-score-box">
-              <span class="combined-val">${comb.finalAverage !== null ? comb.finalAverage : "-"}</span>
-              <span class="grade-pill ${combBadgeCls}">${comb.predikatAkhir}</span>
-              <span class="combined-sub">${comb.rincianJuri || "Belum ada nilai"}</span>
-            </div>
-          `;
+          combCell.innerHTML = buildCombinedCellHTML(comb);
         }
       }
 
       updateGradingSummary(getCurrentlyDisplayedStudents());
+      refreshAllActiveForms();
     }
 
     function onCommentChange(studentId, juriCode, val) {
@@ -2096,6 +2140,7 @@
       const sc = getScoreObj(studentId, juriCode);
       sc.komentar = val;
       saveScoresToStorage();
+      refreshAllActiveForms();
     }
 
     function getCurrentlyDisplayedStudents() {
@@ -2107,26 +2152,50 @@
     }
 
     function updateGradingSummary(studentList) {
-      document.getElementById("statTotalPeserta").textContent = studentList.length;
+      const totalMurid = studentList.length;
+      document.getElementById("statTotalPeserta").textContent = totalMurid;
 
       const combinedAverages = [];
+      let countA = 0;
+      let countB = 0;
+      let countC = 0;
+      let countD = 0;
+
       studentList.forEach((s) => {
         const comb = computeStudentCombinedData(s);
-        if (comb.finalAverage !== null) combinedAverages.push(comb.finalAverage);
+        if (comb.finalAverage !== null) {
+          combinedAverages.push(comb.finalAverage);
+          const p = comb.predikatAkhir;
+          if (p.startsWith("A")) countA++;
+          else if (p.startsWith("B")) countB++;
+          else if (p.startsWith("C")) countC++;
+          else countD++;
+        }
       });
 
-      document.getElementById("statSudahDinilai").textContent = combinedAverages.length;
+      const dinilaiCount = combinedAverages.length;
+      const pctDinilai = totalMurid > 0 ? (dinilaiCount / totalMurid) * 100 : 0;
+      const lulusCount = countA + countB;
+      const pctLulus = dinilaiCount > 0 ? (lulusCount / dinilaiCount) * 100 : 0;
 
-      if (combinedAverages.length === 0) {
+      document.getElementById("statPctDinilai").textContent = `${formatPct(pctDinilai)} (${dinilaiCount}/${totalMurid})`;
+      document.getElementById("statPctLulus").textContent = `${formatPct(pctLulus)} (${lulusCount}/${dinilaiCount})`;
+
+      if (dinilaiCount === 0) {
         document.getElementById("statRataKeseluruhan").textContent = "-";
         document.getElementById("statMinMax").textContent = "-";
       } else {
-        const totalAvg = combinedAverages.reduce((a, b) => a + b, 0) / combinedAverages.length;
+        const totalAvg = combinedAverages.reduce((a, b) => a + b, 0) / dinilaiCount;
         const maxVal = Math.max(...combinedAverages);
         const minVal = Math.min(...combinedAverages);
-        document.getElementById("statRataKeseluruhan").textContent = `${totalAvg.toFixed(2)} (${getPredikatNilai(totalAvg)})`;
+        document.getElementById("statRataKeseluruhan").textContent = `${totalAvg.toFixed(2)} (${formatPct(totalAvg)})`;
         document.getElementById("statMinMax").textContent = `${maxVal} / ${minVal}`;
       }
+
+      document.getElementById("pctGradeA").textContent = `A+/A/A-: ${formatPct(dinilaiCount ? (countA / dinilaiCount) * 100 : 0)} (${countA})`;
+      document.getElementById("pctGradeB").textContent = `B+/B/B-: ${formatPct(dinilaiCount ? (countB / dinilaiCount) * 100 : 0)} (${countB})`;
+      document.getElementById("pctGradeC").textContent = `C+/C/C-: ${formatPct(dinilaiCount ? (countC / dinilaiCount) * 100 : 0)} (${countC})`;
+      document.getElementById("pctGradeD").textContent = `D: ${formatPct(dinilaiCount ? (countD / dinilaiCount) * 100 : 0)} (${countD})`;
     }
 
     function sendStudentToFirstForm(studentId) {
@@ -2148,6 +2217,7 @@
       scoresMap = {};
       saveScoresToStorage();
       renderGradingTable();
+      refreshAllActiveForms();
     }
 
     function buildPayloadsForRekap() {
@@ -2206,7 +2276,6 @@
           }
         });
 
-        // Cek apakah murid ini punya nilai dari minimal 1 juri untuk digabung
         const comb = computeStudentCombinedData(s);
         if (studentHasAnyInput || comb.finalAverage !== null || comb.komentarGabungan) {
           combinedRecords.push({
@@ -2240,13 +2309,17 @@
 
     async function rekapNilaiToSpreadsheet() {
       if (!isAdmin) {
-        showFeedback("Akses ditolak: Hanya Admin yang bisa merekap nilai ke Spreadsheet.", true);
+        showFeedback("Akses ditolak: Hanya Admin yang bisa menyinkronkan nilai.", true);
         return;
       }
 
+      saveScoresToStorage();
+      renderGradingTable();
+      refreshAllActiveForms();
+
       const scriptUrl = getActiveScriptUrl();
       if (!scriptUrl) {
-        showFeedback("Masukkan URL Web App Google Apps Script terlebih dahulu.", true);
+        showFeedback("✓ Data & persentase tersimpan langsung di halaman ini (URL Apps Script belum diisi untuk sinkron cloud).");
         return;
       }
 
@@ -2259,7 +2332,7 @@
       const btn = document.getElementById("btnRekapSheet");
       const prevText = btn.textContent;
       btn.disabled = true;
-      btn.textContent = "⏳ Mengirim ke Spreadsheet...";
+      btn.textContent = "⏳ Menyinkronkan...";
 
       try {
         const resp = await fetch(scriptUrl, {
@@ -2274,9 +2347,9 @@
 
         const result = await resp.json();
         if (result && result.ok) {
-          showFeedback(`✓ ${result.message} (${result.updatedAt})`);
+          showFeedback(`✓ Data tetap tersedia di sini & tersinkron ke server (${result.updatedAt}).`);
         } else {
-          showFeedback(`Gagal merekap: ${(result && result.error) || "Respons tidak valid"}`, true);
+          showFeedback(`Gagal sinkron: ${(result && result.error) || "Respons tidak valid"}`, true);
         }
       } catch (err) {
         showFeedback(`Gagal terhubung ke Apps Script: ${err.message}`, true);
@@ -2306,6 +2379,7 @@
         "Rata-Rata Lagu 1",
         "Rata-Rata Lagu 2",
         "Nilai Akhir Gabungan",
+        "Persentase (%)",
         "Predikat Akhir",
         "Komentar Gabungan"
       ];
@@ -2330,6 +2404,7 @@
           comb.items.lagu1 !== null ? comb.items.lagu1 : "",
           comb.items.lagu2 !== null ? comb.items.lagu2 : "",
           comb.finalAverage !== null ? comb.finalAverage : "",
+          comb.finalAverage !== null ? comb.percentageScore : "",
           comb.predikatAkhir,
           comb.komentarGabungan
         ];
@@ -2340,10 +2415,16 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `Rekap_Nilai_Gabungan_Murid_YMJ_S2_26.csv`;
+      a.download = `Rekap_Nilai_Persentase_YMJ_S2_26.csv`;
       a.click();
       URL.revokeObjectURL(url);
     }
+
+    setInterval(() => {
+      if (document.visibilityState === "visible" && getActiveScriptUrl()) {
+        syncRekapFromSpreadsheet(false);
+      }
+    }, 10000);
 
     window.addEventListener("DOMContentLoaded", () => {
       populateJuriFilterOptions();

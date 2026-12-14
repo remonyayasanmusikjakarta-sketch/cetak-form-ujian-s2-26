@@ -2499,6 +2499,86 @@ setInterval(() => {
     syncRekapFromSpreadsheet(false);
   }
 }, 4000);
+const recentAdminEditAt = {};
+
+const _baseScoreChange = window.onScoreChange;
+window.onScoreChange = function (studentId, juriCode, fieldKey, val) {
+  const k = makeScoreKey(studentId, juriCode);
+  recentAdminEditAt[k] = Date.now();
+  _baseScoreChange(studentId, juriCode, fieldKey, val);
+  if (typeof scheduleAutoPushToServer === "function") {
+    scheduleAutoPushToServer();
+  }
+};
+
+const _baseCommentChange = window.onCommentChange;
+window.onCommentChange = function (studentId, juriCode, val) {
+  const k = makeScoreKey(studentId, juriCode);
+  recentAdminEditAt[k] = Date.now();
+  _baseCommentChange(studentId, juriCode, val);
+  if (typeof scheduleAutoPushToServer === "function") {
+    scheduleAutoPushToServer();
+  }
+};
+
+window.syncRekapFromSpreadsheet = async function (notifyUser = false) {
+  const scriptUrl = getActiveScriptUrl();
+  if (!scriptUrl) {
+    if (notifyUser) showFeedback("URL Apps Script belum diisi.", true);
+    return;
+  }
+  if (typeof isSyncingNow !== "undefined" && isSyncingNow) return;
+
+  try {
+    const sep = scriptUrl.includes("?") ? "&" : "?";
+    const resp = await fetch(`${scriptUrl}${sep}action=getRekap&_=${Date.now()}`, {
+      cache: "no-store"
+    });
+    const data = await resp.json();
+    if (data && data.ok && Array.isArray(data.records)) {
+      const now = Date.now();
+      let changed = false;
+
+      data.records.forEach((rec) => {
+        if (!rec.id) return;
+        const juriCode = (rec.juri || "").trim().toUpperCase();
+        const k = juriCode ? makeScoreKey(rec.id, juriCode) : rec.key;
+        if (!k) return;
+
+        // Jangan timpa perubahan yang baru diedit Admin di sistem
+        if (isAdmin && recentAdminEditAt[k] && now - recentAdminEditAt[k] < 10000) {
+          return;
+        }
+
+        scoresMap[k] = {
+          tanggaNada: rec.tanggaNada ?? "",
+          etude1: rec.etude1 ?? "",
+          etude2: rec.etude2 ?? "",
+          polifon: rec.polifon ?? "",
+          sonatine: rec.sonatine ?? "",
+          lagu1: rec.lagu1 ?? "",
+          lagu2: rec.lagu2 ?? "",
+          komentar: rec.komentar ?? ""
+        };
+        changed = true;
+      });
+
+      if (changed) {
+        saveScoresToStorage();
+        renderGradingTable();
+        refreshAllActiveForms();
+      }
+
+      if (notifyUser) {
+        showFeedback(`✓ Data disinkronkan (${data.records.length} data juri). Nilai di sistem tetap bisa diubah kapan saja.`);
+      }
+    }
+  } catch (err) {
+    if (notifyUser) {
+      showFeedback(`Gagal menarik data: ${err.message}`, true);
+    }
+  }
+};
   </script>
 </body>
 </html>

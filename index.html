@@ -20,7 +20,7 @@
 
     /* Panel Kontrol Utama (Tidak ikut tercetak) */
     .control-panel {
-      max-width: 1120px;
+      max-width: 1160px;
       margin: 0 auto 20px auto;
       background: #ffffff;
       border-radius: 10px;
@@ -91,7 +91,7 @@
 
     .global-settings {
       display: grid;
-      grid-template-columns: 1.2fr 1fr 1fr 1fr;
+      grid-template-columns: 1.2fr 0.9fr 0.9fr 1fr 1fr;
       gap: 10px;
       margin-bottom: 14px;
     }
@@ -197,7 +197,7 @@
 
     /* ==================== SESI INPUT NILAI ==================== */
     .grading-section {
-      max-width: 1120px;
+      max-width: 1160px;
       margin: 0 auto 26px auto;
       background: #fff;
       border-radius: 10px;
@@ -271,7 +271,7 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 12px;
-      min-width: 980px;
+      min-width: 1060px;
     }
 
     .grading-table th {
@@ -296,7 +296,7 @@
     }
 
     .score-input {
-      width: 56px;
+      width: 54px;
       padding: 5px 4px;
       text-align: center;
       border: 1px solid #ced4da;
@@ -313,7 +313,7 @@
 
     .comment-input {
       width: 100%;
-      min-width: 150px;
+      min-width: 145px;
       padding: 5px 7px;
       border: 1px solid #ced4da;
       border-radius: 4px;
@@ -324,6 +324,51 @@
       text-align: center;
       font-weight: bold;
       color: #1a237e;
+    }
+
+    .grade-cell {
+      text-align: center;
+    }
+
+    .grade-pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 11.5px;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .grade-a {
+      background: #e8f5e9;
+      color: #1b5e20;
+      border: 1px solid #a5d6a7;
+    }
+
+    .grade-b {
+      background: #e3f2fd;
+      color: #0d47a1;
+      border: 1px solid #90caf9;
+    }
+
+    .grade-c {
+      background: #fff8e1;
+      color: #e65100;
+      border: 1px solid #ffe082;
+    }
+
+    .grade-d {
+      background: #ffebee;
+      color: #b71c1c;
+      border: 1px solid #ef9a9a;
+    }
+
+    .grade-empty {
+      background: #f1f3f5;
+      color: #6c757d;
+      border: 1px solid #dee2e6;
+      font-weight: normal;
     }
 
     .btn-mini {
@@ -402,7 +447,7 @@
     }
 
     .selector-row select {
-      width: 48%;
+      width: 52%;
       padding: 7px 8px;
       font-size: 12.5px;
       border: 1px solid #ced4da;
@@ -566,7 +611,14 @@
 
     .footer-left {
       font-weight: bold;
-      padding-top: 12px;
+      padding-top: 8px;
+      line-height: 1.5;
+    }
+
+    .footer-grade-info {
+      font-size: 11.5px;
+      font-weight: bold;
+      margin-top: 2px;
     }
 
     .footer-right {
@@ -584,6 +636,15 @@
 
     .hidden {
       display: none !important;
+    }
+
+    @media (max-width: 900px) {
+      .global-settings {
+        grid-template-columns: 1fr 1fr;
+      }
+      .page-inputs-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     @media print {
@@ -649,13 +710,25 @@
 
     <div class="global-settings">
       <div class="input-group">
-        <label for="filterSheet">Filter Kategori Sheet:</label>
-        <select id="filterSheet" onchange="handleCategoryFilterChange()">
+        <label for="filterSheet">Kategori Sheet:</label>
+        <select id="filterSheet" onchange="handleFilterChange()">
           <option value="ALL">Semua Kategori (Urutan Sheet)</option>
           <option value="Min In">Min In</option>
           <option value="Piano EL. III - GR. II">Piano EL. III - GR. II</option>
           <option value="Piano GR. III - GR. V">Piano GR. III - GR. V</option>
           <option value="Piano GR. VI ++">Piano GR. VI ++</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label for="filterCabang">Cabang (CAB):</label>
+        <select id="filterCabang" onchange="handleFilterChange()">
+          <option value="ALL">Semua Cabang</option>
+          <option value="K">K (Kartini)</option>
+          <option value="G">G (Kelapa Gading)</option>
+          <option value="GLC">GLC (Green Lake City)</option>
+          <option value="B">B (Bona Indah)</option>
+          <option value="S">S (BSD)</option>
+          <option value="P">P</option>
         </select>
       </div>
       <div class="input-group">
@@ -724,24 +797,26 @@
       <table class="grading-table">
         <thead>
           <tr>
-            <th style="width:42px;">No</th>
-            <th style="width:185px;">Nama Lengkap</th>
-            <th style="width:110px;">Tingkat</th>
-            <th style="width:66px;">Tangga Nada</th>
-            <th style="width:66px;">Etude 1</th>
-            <th style="width:66px;">Etude 2</th>
-            <th style="width:66px;">Polifon</th>
-            <th style="width:66px;">Sonatine</th>
-            <th style="width:66px;">Lagu 1</th>
-            <th style="width:66px;">Lagu 2</th>
-            <th style="width:68px;">Rata-Rata</th>
-            <th style="width:170px;">Komentar</th>
-            <th style="width:82px;">Ke Form</th>
+            <th style="width:40px;">No</th>
+            <th style="width:175px;">Nama Lengkap</th>
+            <th style="width:55px;">CAB</th>
+            <th style="width:105px;">Tingkat</th>
+            <th style="width:62px;">Tangga Nada</th>
+            <th style="width:62px;">Etude 1</th>
+            <th style="width:62px;">Etude 2</th>
+            <th style="width:62px;">Polifon</th>
+            <th style="width:62px;">Sonatine</th>
+            <th style="width:62px;">Lagu 1</th>
+            <th style="width:62px;">Lagu 2</th>
+            <th style="width:66px;">Rata-Rata</th>
+            <th style="width:74px;">Predikat</th>
+            <th style="width:155px;">Komentar</th>
+            <th style="width:80px;">Ke Form</th>
           </tr>
         </thead>
         <tbody id="gradingTableBody">
           <tr>
-            <td colspan="13" style="text-align:center; padding:18px; color:#666;">Memuat daftar peserta...</td>
+            <td colspan="15" style="text-align:center; padding:18px; color:#666;">Memuat daftar peserta...</td>
           </tr>
         </tbody>
       </table>
@@ -756,6 +831,13 @@
       "Piano GR. III - GR. V",
       "Piano GR. VI ++"
     ];
+    const CAB_LABELS = {
+      K: "K (Kartini)",
+      G: "G (Kelapa Gading)",
+      GLC: "GLC (Green Lake City)",
+      B: "B (Bona Indah)",
+      S: "S (BSD)"
+    };
     const STORAGE_KEY = "ymj_ujian_nilai_s2_26_v1";
 
     const SCORE_FIELDS = [
@@ -813,6 +895,31 @@
       if (nums.length === 0) return null;
       const sum = nums.reduce((a, b) => a + b, 0);
       return Number((sum / nums.length).toFixed(2));
+    }
+
+    // Konversi Predikat Nilai sesuai rumus:
+    // >=96 "A+", >=91 "A", >=86 "A-", >=81 "B+", >=76 "B", >=71 "B-", >=66 "C+", >=61 "C", >=56 "C-", >=55 "D", kosong -> "Kosong"
+    function getPredikatNilai(avg) {
+      if (avg === null || avg === undefined || isNaN(avg)) return "Kosong";
+      if (avg >= 96) return "A+";
+      if (avg >= 91) return "A";
+      if (avg >= 86) return "A-";
+      if (avg >= 81) return "B+";
+      if (avg >= 76) return "B";
+      if (avg >= 71) return "B-";
+      if (avg >= 66) return "C+";
+      if (avg >= 61) return "C";
+      if (avg >= 56) return "C-";
+      if (avg >= 55) return "D";
+      return "D";
+    }
+
+    function getPredikatBadgeClass(predikat) {
+      if (predikat === "Kosong") return "grade-empty";
+      if (predikat.startsWith("A")) return "grade-a";
+      if (predikat.startsWith("B")) return "grade-b";
+      if (predikat.startsWith("C")) return "grade-c";
+      return "grade-d";
     }
 
     function switchMode(mode) {
@@ -918,6 +1025,8 @@
           continue;
         }
 
+        const cabRaw = String(r[2] || "").trim();
+        const cabNorm = cabRaw.toUpperCase();
         const instrumen = String(r[3] || "").trim();
         const tingkat = String(r[4] || "").trim();
         const uniqueId = `${sheetName}__${i}`;
@@ -927,10 +1036,11 @@
           no: noVal,
           sheet: sheetName,
           nama: nama,
-          cab: String(r[2] || "").trim(),
+          cab: cabNorm,
+          cabDisplay: cabRaw,
           instrumen: instrumen,
           tingkat: tingkat,
-          labelDropdown: `${noVal ? noVal + ". " : ""}${nama} (${instrumen || sheetName} - ${tingkat})`,
+          labelDropdown: `${noVal ? noVal + ". " : ""}${nama}${cabNorm ? " [" + cabNorm + "]" : ""} (${instrumen || sheetName} - ${tingkat})`,
           tanggaNada: String(r[5] || "").trim(),
           etude1: String(r[6] || "").trim(),
           etude2: String(r[7] || "").trim(),
@@ -1003,6 +1113,26 @@
       }
     }
 
+    function populateCabangFilterOptions() {
+      const cabSelect = document.getElementById("filterCabang");
+      const currentVal = cabSelect.value || "ALL";
+      const foundCabs = Array.from(
+        new Set(allStudents.map((s) => s.cab).filter((c) => Boolean(c)))
+      );
+
+      const orderedBase = ["K", "G", "GLC", "B", "S", "P"];
+      const allCodes = Array.from(new Set([...orderedBase, ...foundCabs]));
+
+      let html = `<option value="ALL">Semua Cabang</option>`;
+      allCodes.forEach((code) => {
+        const label = CAB_LABELS[code] || code;
+        const sel = code === currentVal ? "selected" : "";
+        html += `<option value="${code}" ${sel}>${label}</option>`;
+      });
+
+      cabSelect.innerHTML = html;
+    }
+
     async function loadAllSheets() {
       const badge = document.getElementById("syncStatus");
       badge.className = "status-badge loading";
@@ -1016,6 +1146,7 @@
 
       if (results.length > 0) {
         allStudents = results;
+        populateCabangFilterOptions();
         refreshAllDropdowns();
         renderGradingTable();
         badge.className = "status-badge";
@@ -1028,8 +1159,13 @@
 
     function getFilteredStudents() {
       const selectedCat = document.getElementById("filterSheet").value;
-      if (selectedCat === "ALL") return allStudents;
-      return allStudents.filter((s) => s.sheet === selectedCat);
+      const selectedCab = document.getElementById("filterCabang").value;
+
+      return allStudents.filter((s) => {
+        const matchCat = selectedCat === "ALL" || s.sheet === selectedCat;
+        const matchCab = selectedCab === "ALL" || s.cab === selectedCab;
+        return matchCat && matchCab;
+      });
     }
 
     function buildSelectOptionsHTML(selectedId = "") {
@@ -1064,7 +1200,7 @@
       });
     }
 
-    function handleCategoryFilterChange() {
+    function handleFilterChange() {
       refreshAllDropdowns();
       renderGradingTable();
     }
@@ -1158,7 +1294,10 @@
           </table>
 
           <div class="form-footer">
-            <div class="footer-left f_tahun_display">${tahun}</div>
+            <div class="footer-left">
+              <div class="f_tahun_display">${tahun}</div>
+              <div class="footer-grade-info" id="${formKey}_hasil_akhir"></div>
+            </div>
             <div class="footer-right">
               <div><span class="f-lbl">Penguji</span><span>: <span class="f_penguji_display">${penguji}</span></span></div>
               <div><span class="f-lbl">Hari, Tanggal</span><span>: <span class="f_tanggal_display">${tanggal}</span></span></div>
@@ -1239,6 +1378,8 @@
 
     function applyStudentToForm(formKey, studentObj, fallbackName = "") {
       const formEl = document.getElementById(`form_${formKey}`);
+      const hasilEl = document.getElementById(`${formKey}_hasil_akhir`);
+
       if (studentObj) {
         formEl.setAttribute("data-student-id", studentObj.id);
         document.getElementById(`${formKey}_nama`).textContent = studentObj.nama;
@@ -1258,10 +1399,15 @@
           if (nilCell) nilCell.textContent = sc[f.key] !== undefined && sc[f.key] !== "" ? sc[f.key] : "";
           if (komCell) komCell.textContent = "";
         });
-        // Tampilkan komentar pada baris pertama atau baris yang terisi jika ada
         if (sc.komentar) {
           const firstKom = document.getElementById(`${formKey}_kom_tangga_nada`);
           if (firstKom) firstKom.textContent = sc.komentar;
+        }
+
+        const avg = computeAverage(sc);
+        const predikat = getPredikatNilai(avg);
+        if (hasilEl) {
+          hasilEl.textContent = avg !== null ? `Nilai Akhir: ${avg} (${predikat})` : "";
         }
       } else {
         formEl.setAttribute("data-student-id", "");
@@ -1280,6 +1426,7 @@
           if (nilCell) nilCell.textContent = "";
           if (komCell) komCell.textContent = "";
         });
+        if (hasilEl) hasilEl.textContent = "";
       }
     }
 
@@ -1349,12 +1496,13 @@
         return (
           s.nama.toLowerCase().includes(searchVal) ||
           s.tingkat.toLowerCase().includes(searchVal) ||
-          s.instrumen.toLowerCase().includes(searchVal)
+          s.instrumen.toLowerCase().includes(searchVal) ||
+          s.cab.toLowerCase().includes(searchVal)
         );
       });
 
       if (pool.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="13" style="text-align:center; padding:18px; color:#666;">Tidak ada data peserta yang cocok.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="15" style="text-align:center; padding:18px; color:#666;">Tidak ada data peserta yang cocok dengan kategori/cabang ini.</td></tr>`;
         updateGradingSummary([]);
         return;
       }
@@ -1363,10 +1511,13 @@
       pool.forEach((s, idx) => {
         const sc = getStudentScoreObj(s.id);
         const avg = computeAverage(sc);
+        const predikat = getPredikatNilai(avg);
+        const badgeCls = getPredikatBadgeClass(predikat);
 
         html += `<tr data-sid="${s.id}">`;
         html += `<td style="text-align:center; font-weight:bold;">${s.no || idx + 1}</td>`;
         html += `<td><strong>${s.nama}</strong><br><span style="font-size:10.5px; color:#666;">${s.sheet}</span></td>`;
+        html += `<td style="text-align:center; font-weight:bold;">${s.cab || "-"}</td>`;
         html += `<td>${formatTingkat(s.instrumen, s.tingkat)}</td>`;
 
         SCORE_FIELDS.forEach((f) => {
@@ -1379,6 +1530,9 @@
         });
 
         html += `<td class="avg-cell" id="avg_${CSS.escape(s.id)}">${avg !== null ? avg : "-"}</td>`;
+        html += `<td class="grade-cell" id="pred_${CSS.escape(s.id)}">
+          <span class="grade-pill ${badgeCls}">${predikat}</span>
+        </td>`;
         html += `<td>
           <input type="text" class="comment-input" value="${escapeAttr(sc.komentar || "")}"
             placeholder="Catatan juri..." oninput="onCommentChange('${s.id}', this.value)" />
@@ -1403,8 +1557,16 @@
       saveScoresToStorage();
 
       const avg = computeAverage(sc);
+      const predikat = getPredikatNilai(avg);
+      const badgeCls = getPredikatBadgeClass(predikat);
+
       const avgCell = document.getElementById(`avg_${CSS.escape(studentId)}`);
       if (avgCell) avgCell.textContent = avg !== null ? avg : "-";
+
+      const predCell = document.getElementById(`pred_${CSS.escape(studentId)}`);
+      if (predCell) {
+        predCell.innerHTML = `<span class="grade-pill ${badgeCls}">${predikat}</span>`;
+      }
 
       const searchVal = (document.getElementById("gradingSearchInput").value || "").trim().toLowerCase();
       const pool = getFilteredStudents().filter((s) =>
@@ -1437,7 +1599,7 @@
         const totalAvg = averages.reduce((a, b) => a + b, 0) / averages.length;
         const maxVal = Math.max(...averages);
         const minVal = Math.min(...averages);
-        document.getElementById("statRataKeseluruhan").textContent = totalAvg.toFixed(2);
+        document.getElementById("statRataKeseluruhan").textContent = `${totalAvg.toFixed(2)} (${getPredikatNilai(totalAvg)})`;
         document.getElementById("statMinMax").textContent = `${maxVal} / ${minVal}`;
       }
     }
@@ -1479,6 +1641,7 @@
         "Lagu 1",
         "Lagu 2",
         "Rata-Rata",
+        "Predikat",
         "Komentar"
       ];
 
@@ -1486,6 +1649,7 @@
       pool.forEach((s, idx) => {
         const sc = scoresMap[s.id] || {};
         const avg = computeAverage(sc);
+        const predikat = getPredikatNilai(avg);
         const row = [
           s.sheet,
           s.no || idx + 1,
@@ -1501,6 +1665,7 @@
           sc.lagu1 || "",
           sc.lagu2 || "",
           avg !== null ? avg : "",
+          predikat,
           sc.komentar || ""
         ];
         lines.push(row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","));

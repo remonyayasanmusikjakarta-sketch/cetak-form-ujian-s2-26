@@ -2438,6 +2438,67 @@
       addPage();
       loadAllData();
     });
+    let autoPushTimer = null;
+let isSyncingNow = false;
+
+// Jadwalkan kirim otomatis ke Apps Script setelah Admin berhenti mengetik (1.5 detik)
+function scheduleAutoPushToServer() {
+  if (!isAdmin) return;
+  const scriptUrl = getActiveScriptUrl();
+  if (!scriptUrl) return;
+
+  if (autoPushTimer) clearTimeout(autoPushTimer);
+  autoPushTimer = setTimeout(async () => {
+    if (isSyncingNow) return;
+    const { records, combinedRecords } = buildPayloadsForRekap();
+    if (records.length === 0) return;
+
+    isSyncingNow = true;
+    try {
+      const resp = await fetch(scriptUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          pin: activeAdminPin,
+          records: records,
+          combinedRecords: combinedRecords
+        })
+      });
+      const result = await resp.json();
+      if (result && result.ok) {
+        showFeedback(`⚡ Auto-sync terkirim (${result.updatedAt})`);
+      }
+    } catch (e) {
+      // Abaikan error jaringan sementara saat auto-sync latar belakang
+    } finally {
+      isSyncingNow = false;
+    }
+  }, 1500);
+}
+
+// Kaitkan ke perubahan nilai & komentar saat Mode Admin aktif
+const _origOnScoreChange = window.onScoreChange;
+window.onScoreChange = function (studentId, juriCode, fieldKey, val) {
+  _origOnScoreChange(studentId, juriCode, fieldKey, val);
+  scheduleAutoPushToServer();
+};
+
+const _origOnCommentChange = window.onCommentChange;
+window.onCommentChange = function (studentId, juriCode, val) {
+  _origOnCommentChange(studentId, juriCode, val);
+  scheduleAutoPushToServer();
+};
+
+// Tarik data lebih cepat (tiap 4 detik) saat halaman terbuka dan tidak sedang mengirim data
+setInterval(() => {
+  if (
+    document.visibilityState === "visible" &&
+    getActiveScriptUrl() &&
+    !isSyncingNow
+  ) {
+    syncRekapFromSpreadsheet(false);
+  }
+}, 4000);
   </script>
 </body>
 </html>

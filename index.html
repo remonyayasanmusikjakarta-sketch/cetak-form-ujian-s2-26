@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Form Ujian & Pantauan/Input Nilai - Yayasan Musik Jakarta</title>
+  <title>Form Ujian & Pantauan/Input Nilai Multi-Juri - Yayasan Musik Jakarta</title>
   <style>
     * {
       box-sizing: border-box;
@@ -20,7 +20,7 @@
 
     /* Panel Kontrol Utama (Tidak ikut tercetak) */
     .control-panel {
-      max-width: 1160px;
+      max-width: 1200px;
       margin: 0 auto 20px auto;
       background: #ffffff;
       border-radius: 10px;
@@ -85,7 +85,6 @@
       color: #4527a0;
     }
 
-    /* Baris Tab & Akses Admin */
     .top-bar-row {
       display: flex;
       justify-content: space-between;
@@ -134,7 +133,7 @@
 
     .global-settings {
       display: grid;
-      grid-template-columns: 1.2fr 0.9fr 0.9fr 1fr 1fr;
+      grid-template-columns: 1.25fr 0.85fr 0.95fr 0.9fr 1fr 1fr;
       gap: 10px;
       margin-bottom: 14px;
     }
@@ -166,6 +165,16 @@
       outline: none;
       border-color: #1a237e;
       box-shadow: 0 0 0 2px rgba(26, 35, 126, 0.15);
+    }
+
+    .juri-legend {
+      font-size: 12px;
+      color: #37474f;
+      background: #f1f5f9;
+      border-left: 4px solid #1a237e;
+      padding: 8px 12px;
+      border-radius: 4px;
+      margin-bottom: 12px;
     }
 
     .btn-actions {
@@ -264,7 +273,7 @@
 
     /* ==================== SESI PANTAUAN / INPUT NILAI ==================== */
     .grading-section {
-      max-width: 1160px;
+      max-width: 1200px;
       margin: 0 auto 26px auto;
       background: #fff;
       border-radius: 10px;
@@ -348,7 +357,7 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 12px;
-      min-width: 1060px;
+      min-width: 1100px;
     }
 
     .grading-table th {
@@ -722,7 +731,7 @@
       display: none !important;
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 1020px) {
       .global-settings {
         grid-template-columns: 1fr 1fr;
       }
@@ -783,9 +792,9 @@
   <!-- PANEL KONTROL UTAMA -->
   <div class="control-panel">
     <div class="control-header">
-      <h2>Program Form Ujian & Pantauan/Input Nilai — Yayasan Musik Jakarta</h2>
+      <h2>Program Form Ujian & Pantauan/Input Nilai Multi-Juri — Yayasan Musik Jakarta</h2>
       <div class="header-badges">
-        <span id="roleBadge" class="role-badge">👁️ Mode Viewer (Baca Nilai Berjalan)</span>
+        <span id="roleBadge" class="role-badge">👁️ Mode Viewer (Lihat Nilai Berjalan — Read-Only)</span>
         <span id="syncStatus" class="status-badge loading">Memuat data Google Sheets...</span>
       </div>
     </div>
@@ -810,8 +819,8 @@
 
     <div class="global-settings">
       <div class="input-group">
-        <label for="filterSheet">Kategori Sheet:</label>
-        <select id="filterSheet" onchange="handleFilterChange()">
+        <label for="filterSheet">Kategori / Grade:</label>
+        <select id="filterSheet" onchange="handleCategoryOrJuriChange()">
           <option value="ALL">Semua Kategori (Urutan Sheet)</option>
           <option value="Min In">Min In</option>
           <option value="Piano EL. III - GR. II">Piano EL. III - GR. II</option>
@@ -832,6 +841,12 @@
         </select>
       </div>
       <div class="input-group">
+        <label for="filterJuri">Kode Juri:</label>
+        <select id="filterJuri" onchange="handleFilterChange()">
+          <option value="ALL">Semua Juri Grade</option>
+        </select>
+      </div>
+      <div class="input-group">
         <label for="inputTahun">Tahun Ujian:</label>
         <input type="text" id="inputTahun" value="Tahun 2026" oninput="updateAllFooters()" />
       </div>
@@ -843,6 +858,14 @@
         <label for="inputTanggal">Hari, Tanggal (Opsional):</label>
         <input type="text" id="inputTanggal" placeholder="Contoh: Minggu, 13 Des 2026" oninput="updateAllFooters()" />
       </div>
+    </div>
+
+    <div class="juri-legend">
+      <strong>Kode Juri per Grade:</strong>
+      <strong>EL. III - Gr. II</strong>: <code>SSS</code>, <code>MAG</code> &nbsp;|&nbsp;
+      <strong>Gr. III - GR. V</strong>: <code>IDO</code>, <code>TJO</code> &nbsp;|&nbsp;
+      <strong>Gr. VI ++</strong>: <code>VES</code>, <code>OLD</code> &nbsp;|&nbsp;
+      <strong>Min In</strong>: <code>LLS</code>, <code>UNO</code>, <code>TLO</code>
     </div>
 
     <div class="btn-actions">
@@ -881,7 +904,7 @@
 
     <div class="summary-strip">
       <div class="summary-card">
-        <div class="s-label">Total Peserta Ditampilkan</div>
+        <div class="s-label">Baris Penilaian Ditampilkan</div>
         <div class="s-val" id="statTotalPeserta">0</div>
       </div>
       <div class="summary-card">
@@ -903,25 +926,26 @@
         <thead>
           <tr>
             <th style="width:40px;">No</th>
-            <th style="width:175px;">Nama Lengkap</th>
-            <th style="width:55px;">CAB</th>
-            <th style="width:105px;">Tingkat</th>
-            <th style="width:62px;">Tangga Nada</th>
-            <th style="width:62px;">Etude 1</th>
-            <th style="width:62px;">Etude 2</th>
-            <th style="width:62px;">Polifon</th>
-            <th style="width:62px;">Sonatine</th>
-            <th style="width:62px;">Lagu 1</th>
-            <th style="width:62px;">Lagu 2</th>
-            <th style="width:66px;">Rata-Rata</th>
-            <th style="width:74px;">Predikat</th>
-            <th style="width:155px;">Komentar</th>
-            <th style="width:80px;">Ke Form</th>
+            <th style="width:170px;">Nama Lengkap</th>
+            <th style="width:52px;">CAB</th>
+            <th style="width:100px;">Tingkat</th>
+            <th style="width:62px;">Juri</th>
+            <th style="width:60px;">Tangga Nada</th>
+            <th style="width:60px;">Etude 1</th>
+            <th style="width:60px;">Etude 2</th>
+            <th style="width:60px;">Polifon</th>
+            <th style="width:60px;">Sonatine</th>
+            <th style="width:60px;">Lagu 1</th>
+            <th style="width:60px;">Lagu 2</th>
+            <th style="width:64px;">Rata-Rata</th>
+            <th style="width:72px;">Predikat</th>
+            <th style="width:150px;">Komentar</th>
+            <th style="width:76px;">Ke Form</th>
           </tr>
         </thead>
         <tbody id="gradingTableBody">
           <tr>
-            <td colspan="15" style="text-align:center; padding:18px; color:#666;">Memuat daftar peserta...</td>
+            <td colspan="16" style="text-align:center; padding:18px; color:#666;">Memuat daftar peserta...</td>
           </tr>
         </tbody>
       </table>
@@ -936,6 +960,16 @@
       "Piano GR. III - GR. V",
       "Piano GR. VI ++"
     ];
+
+    const JURI_BY_SHEET = {
+      "Piano EL. III - GR. II": ["SSS", "MAG"],
+      "Piano GR. III - GR. V": ["IDO", "TJO"],
+      "Piano GR. VI ++": ["VES", "OLD"],
+      "Min In": ["LLS", "UNO", "TLO"]
+    };
+
+    const ALL_JURI_CODES = ["SSS", "MAG", "IDO", "TJO", "VES", "OLD", "LLS", "UNO", "TLO"];
+
     const CAB_LABELS = {
       K: "K (Kartini)",
       G: "G (Kelapa Gading)",
@@ -943,12 +977,13 @@
       B: "B (Bona Indah)",
       S: "S (BSD)"
     };
-    const STORAGE_KEY = "ymj_ujian_nilai_s2_26_v1";
+
+    const STORAGE_KEY = "ymj_ujian_nilai_s2_26_multijuri_v1";
     const ADMIN_SESSION_KEY = "ymj_ujian_admin_session_v1";
 
     // Ganti PIN sesuai ADMIN_PIN pada Code.gs
     const EXPECTED_ADMIN_PIN = "YMJ2026";
-    // Isi URL Web App Apps Script (/exec) di sini agar Viewer juga otomatis menarik nilai berjalan
+    // Tempelkan URL Web App Apps Script (/exec) di sini agar otomatis terhubung untuk semua pengguna
     const DEFAULT_APPS_SCRIPT_URL = "";
 
     const SCORE_FIELDS = [
@@ -962,10 +997,44 @@
     ];
 
     let allStudents = [];
+    // scoresMap disimpan per kunci: `${studentId}__${juriCode}`
     let scoresMap = loadScoresFromStorage();
     let pageCounter = 0;
     let isAdmin = false;
     let activeAdminPin = "";
+
+    function getJuriListForSheet(sheetName) {
+      return JURI_BY_SHEET[sheetName] || ALL_JURI_CODES;
+    }
+
+    function getDefaultJuriForSheet(sheetName) {
+      const list = JURI_BY_SHEET[sheetName];
+      return list && list.length > 0 ? list[0] : "SSS";
+    }
+
+    function makeScoreKey(studentId, juriCode) {
+      const cleanJuri = String(juriCode || "").trim().toUpperCase();
+      return `${studentId}__${cleanJuri}`;
+    }
+
+    function populateJuriFilterOptions() {
+      const sheetVal = document.getElementById("filterSheet").value;
+      const juriSelect = document.getElementById("filterJuri");
+      const prevVal = juriSelect.value || "ALL";
+
+      const allowed = sheetVal === "ALL" ? ALL_JURI_CODES : (JURI_BY_SHEET[sheetVal] || ALL_JURI_CODES);
+
+      let html = `<option value="ALL">${sheetVal === "ALL" ? "Semua Juri Grade (Per Juri)" : "Semua Juri Grade Ini"}</option>`;
+      allowed.forEach((code) => {
+        const sel = code === prevVal ? "selected" : "";
+        html += `<option value="${code}" ${sel}>Juri ${code}</option>`;
+      });
+
+      juriSelect.innerHTML = html;
+      if (prevVal !== "ALL" && !allowed.includes(prevVal)) {
+        juriSelect.value = "ALL";
+      }
+    }
 
     function getActiveScriptUrl() {
       const activeInput = document.getElementById("adminScriptUrlActive");
@@ -1027,7 +1096,7 @@
         viewerLoginBox.classList.add("hidden");
         adminSessionBox.classList.remove("hidden");
         readonlyNote.classList.add("hidden");
-        gradingTitle.textContent = "Sesi Input Nilai Peserta Ujian (Khusus Admin)";
+        gradingTitle.textContent = "Sesi Input Nilai Peserta Ujian per Juri (Khusus Admin)";
         btnRekap.classList.remove("hidden");
         btnCsv.classList.remove("hidden");
         btnReset.classList.remove("hidden");
@@ -1039,7 +1108,7 @@
         viewerLoginBox.classList.remove("hidden");
         adminSessionBox.classList.add("hidden");
         readonlyNote.classList.remove("hidden");
-        gradingTitle.textContent = "Pantauan Nilai Berjalan Peserta Ujian (Read-Only)";
+        gradingTitle.textContent = "Pantauan Nilai Berjalan Peserta Ujian per Juri (Read-Only)";
         btnRekap.classList.add("hidden");
         btnCsv.classList.add("hidden");
         btnReset.classList.add("hidden");
@@ -1068,7 +1137,7 @@
       );
       document.getElementById("adminPinInput").value = "";
       applyRoleUI();
-      showFeedback("Login Admin berhasil. Anda dapat menginput nilai dan merekap ke Spreadsheet.");
+      showFeedback("Login Admin berhasil. Anda dapat menginput nilai per Juri dan merekap ke Spreadsheet.");
     }
 
     function logoutAdmin() {
@@ -1096,9 +1165,10 @@
       }
     }
 
-    function getStudentScoreObj(studentId) {
-      if (!scoresMap[studentId]) {
-        scoresMap[studentId] = {
+    function getScoreObj(studentId, juriCode) {
+      const k = makeScoreKey(studentId, juriCode);
+      if (!scoresMap[k]) {
+        scoresMap[k] = {
           tanggaNada: "",
           etude1: "",
           etude2: "",
@@ -1109,7 +1179,7 @@
           komentar: ""
         };
       }
-      return scoresMap[studentId];
+      return scoresMap[k];
     }
 
     function computeAverage(scoreObj) {
@@ -1372,9 +1442,12 @@
         if (data && data.ok && Array.isArray(data.records)) {
           data.records.forEach((rec) => {
             if (!rec.id) return;
-            // Jika bukan Admin, timpa cache lokal dengan nilai berjalan dari Spreadsheet agar selalu sinkron
-            if (!isAdmin || !scoresMap[rec.id]) {
-              scoresMap[rec.id] = {
+            const juriCode = (rec.juri || "").trim().toUpperCase();
+            const k = juriCode ? makeScoreKey(rec.id, juriCode) : rec.key;
+            if (!k) return;
+
+            if (!isAdmin || !scoresMap[k]) {
+              scoresMap[k] = {
                 tanggaNada: rec.tanggaNada ?? "",
                 etude1: rec.etude1 ?? "",
                 etude2: rec.etude2 ?? "",
@@ -1390,7 +1463,7 @@
           renderGradingTable();
           refreshAllActiveForms();
           if (notifyUser) {
-            showFeedback(`✓ Nilai berjalan disinkronkan dari Spreadsheet (${data.records.length} data rekap).`);
+            showFeedback(`✓ Nilai berjalan disinkronkan dari Spreadsheet (${data.records.length} baris rekap).`);
           }
         }
       } catch (err) {
@@ -1414,6 +1487,7 @@
       if (results.length > 0) {
         allStudents = results;
         populateCabangFilterOptions();
+        populateJuriFilterOptions();
         refreshAllDropdowns();
         await syncRekapFromSpreadsheet(false);
         renderGradingTable();
@@ -1435,6 +1509,38 @@
         const matchCab = selectedCab === "ALL" || s.cab === selectedCab;
         return matchCat && matchCab;
       });
+    }
+
+    function getGradingRows() {
+      const selectedJuri = document.getElementById("filterJuri").value;
+      const searchVal = (document.getElementById("gradingSearchInput").value || "").trim().toLowerCase();
+
+      const students = getFilteredStudents().filter((s) => {
+        if (!searchVal) return true;
+        return (
+          s.nama.toLowerCase().includes(searchVal) ||
+          s.tingkat.toLowerCase().includes(searchVal) ||
+          s.instrumen.toLowerCase().includes(searchVal) ||
+          s.cab.toLowerCase().includes(searchVal)
+        );
+      });
+
+      const rows = [];
+      students.forEach((s) => {
+        const gradeJuris = getJuriListForSheet(s.sheet);
+        const jurisToShow = selectedJuri === "ALL"
+          ? gradeJuris
+          : gradeJuris.filter((j) => j === selectedJuri);
+
+        jurisToShow.forEach((jCode) => {
+          rows.push({
+            student: s,
+            juri: jCode,
+            scoreKey: makeScoreKey(s.id, jCode)
+          });
+        });
+      });
+      return rows;
     }
 
     function buildSelectOptionsHTML(selectedId = "") {
@@ -1469,9 +1575,15 @@
       });
     }
 
+    function handleCategoryOrJuriChange() {
+      populateJuriFilterOptions();
+      handleFilterChange();
+    }
+
     function handleFilterChange() {
       refreshAllDropdowns();
       renderGradingTable();
+      refreshAllActiveForms();
     }
 
     function buildSingleExamFormHTML(formKey) {
@@ -1645,6 +1757,20 @@
       });
     }
 
+    function getActiveJuriForStudent(studentObj) {
+      const selectedJuri = document.getElementById("filterJuri").value;
+      const gradeJuris = getJuriListForSheet(studentObj.sheet);
+      if (selectedJuri !== "ALL" && gradeJuris.includes(selectedJuri)) {
+        return selectedJuri;
+      }
+      // Pilih juri pertama pada grade ini yang sudah memiliki nilai; jika belum ada, pakai default pertama
+      const foundScored = gradeJuris.find((j) => {
+        const sc = scoresMap[makeScoreKey(studentObj.id, j)];
+        return sc && computeAverage(sc) !== null;
+      });
+      return foundScored || getDefaultJuriForSheet(studentObj.sheet);
+    }
+
     function applyStudentToForm(formKey, studentObj, fallbackName = "") {
       const formEl = document.getElementById(`form_${formKey}`);
       const hasilEl = document.getElementById(`${formKey}_hasil_akhir`);
@@ -1661,7 +1787,9 @@
         document.getElementById(`${formKey}_lagu_1`).textContent = studentObj.lagu1;
         document.getElementById(`${formKey}_lagu_2`).textContent = studentObj.lagu2;
 
-        const sc = scoresMap[studentObj.id] || {};
+        const jCode = getActiveJuriForStudent(studentObj);
+        const sc = scoresMap[makeScoreKey(studentObj.id, jCode)] || {};
+
         SCORE_FIELDS.forEach((f) => {
           const nilCell = document.getElementById(`${formKey}_nil_${f.formId}`);
           const komCell = document.getElementById(`${formKey}_kom_${f.formId}`);
@@ -1676,7 +1804,7 @@
         const avg = computeAverage(sc);
         const predikat = getPredikatNilai(avg);
         if (hasilEl) {
-          hasilEl.textContent = avg !== null ? `Nilai Akhir: ${avg} (${predikat})` : "";
+          hasilEl.textContent = avg !== null ? `Juri ${jCode} — Nilai: ${avg} (${predikat})` : `Juri: ${jCode}`;
         }
       } else {
         formEl.setAttribute("data-student-id", "");
@@ -1756,56 +1884,52 @@
       document.querySelectorAll(".f_tanggal_display").forEach((el) => (el.textContent = tanggal));
     }
 
-    /* ==================== FUNGSI PANTAUAN & INPUT NILAI ==================== */
+    /* ==================== FUNGSI PANTAUAN & INPUT NILAI MULTI-JURI ==================== */
     function renderGradingTable() {
       const tbody = document.getElementById("gradingTableBody");
-      const searchVal = (document.getElementById("gradingSearchInput").value || "").trim().toLowerCase();
-      const pool = getFilteredStudents().filter((s) => {
-        if (!searchVal) return true;
-        return (
-          s.nama.toLowerCase().includes(searchVal) ||
-          s.tingkat.toLowerCase().includes(searchVal) ||
-          s.instrumen.toLowerCase().includes(searchVal) ||
-          s.cab.toLowerCase().includes(searchVal)
-        );
-      });
+      const rows = getGradingRows();
 
-      if (pool.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="15" style="text-align:center; padding:18px; color:#666;">Tidak ada data peserta yang cocok dengan kategori/cabang ini.</td></tr>`;
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="16" style="text-align:center; padding:18px; color:#666;">Tidak ada data peserta/juri yang cocok dengan filter ini.</td></tr>`;
         updateGradingSummary([]);
         return;
       }
 
       const roAttr = isAdmin ? "" : "readonly";
       let html = "";
-      pool.forEach((s, idx) => {
-        const sc = getStudentScoreObj(s.id);
+
+      rows.forEach((item, idx) => {
+        const s = item.student;
+        const jCode = item.juri;
+        const scKey = item.scoreKey;
+        const sc = getScoreObj(s.id, jCode);
         const avg = computeAverage(sc);
         const predikat = getPredikatNilai(avg);
         const badgeCls = getPredikatBadgeClass(predikat);
 
-        html += `<tr data-sid="${s.id}">`;
+        html += `<tr data-skey="${escapeAttr(scKey)}">`;
         html += `<td style="text-align:center; font-weight:bold;">${s.no || idx + 1}</td>`;
         html += `<td><strong>${s.nama}</strong><br><span style="font-size:10.5px; color:#666;">${s.sheet}</span></td>`;
         html += `<td style="text-align:center; font-weight:bold;">${s.cab || "-"}</td>`;
         html += `<td>${formatTingkat(s.instrumen, s.tingkat)}</td>`;
+        html += `<td style="text-align:center; font-weight:bold; color:#1a237e;">${jCode}</td>`;
 
         SCORE_FIELDS.forEach((f) => {
           const val = sc[f.key] !== undefined ? sc[f.key] : "";
           html += `<td style="text-align:center;">
             <input type="number" step="0.5" min="0" max="100" class="score-input" ${roAttr}
-              value="${val}" title="${f.label} - ${s.nama}"
-              oninput="onScoreChange('${s.id}', '${f.key}', this.value)" />
+              value="${val}" title="${f.label} (${jCode}) - ${s.nama}"
+              oninput="onScoreChange('${s.id}', '${jCode}', '${f.key}', this.value)" />
           </td>`;
         });
 
-        html += `<td class="avg-cell" id="avg_${CSS.escape(s.id)}">${avg !== null ? avg : "-"}</td>`;
-        html += `<td class="grade-cell" id="pred_${CSS.escape(s.id)}">
+        html += `<td class="avg-cell" id="avg_${CSS.escape(scKey)}">${avg !== null ? avg : "-"}</td>`;
+        html += `<td class="grade-cell" id="pred_${CSS.escape(scKey)}">
           <span class="grade-pill ${badgeCls}">${predikat}</span>
         </td>`;
         html += `<td>
           <input type="text" class="comment-input" ${roAttr} value="${escapeAttr(sc.komentar || "")}"
-            placeholder="${isAdmin ? "Catatan juri..." : "Hanya Admin"}" oninput="onCommentChange('${s.id}', this.value)" />
+            placeholder="${isAdmin ? "Catatan " + jCode + "..." : "Hanya Admin"}" oninput="onCommentChange('${s.id}', '${jCode}', this.value)" />
         </td>`;
         html += `<td style="text-align:center;">
           <button type="button" class="btn-mini" onclick="sendStudentToFirstForm('${s.id}')">Ke Form</button>
@@ -1814,51 +1938,48 @@
       });
 
       tbody.innerHTML = html;
-      updateGradingSummary(pool);
+      updateGradingSummary(rows);
     }
 
     function escapeAttr(str) {
       return String(str).replace(/"/g, "&quot;");
     }
 
-    function onScoreChange(studentId, fieldKey, val) {
+    function onScoreChange(studentId, juriCode, fieldKey, val) {
       if (!isAdmin) return;
-      const sc = getStudentScoreObj(studentId);
+      const sc = getScoreObj(studentId, juriCode);
       sc[fieldKey] = val;
       saveScoresToStorage();
 
+      const scKey = makeScoreKey(studentId, juriCode);
       const avg = computeAverage(sc);
       const predikat = getPredikatNilai(avg);
       const badgeCls = getPredikatBadgeClass(predikat);
 
-      const avgCell = document.getElementById(`avg_${CSS.escape(studentId)}`);
+      const avgCell = document.getElementById(`avg_${CSS.escape(scKey)}`);
       if (avgCell) avgCell.textContent = avg !== null ? avg : "-";
 
-      const predCell = document.getElementById(`pred_${CSS.escape(studentId)}`);
+      const predCell = document.getElementById(`pred_${CSS.escape(scKey)}`);
       if (predCell) {
         predCell.innerHTML = `<span class="grade-pill ${badgeCls}">${predikat}</span>`;
       }
 
-      const searchVal = (document.getElementById("gradingSearchInput").value || "").trim().toLowerCase();
-      const pool = getFilteredStudents().filter((s) =>
-        !searchVal ? true : s.nama.toLowerCase().includes(searchVal)
-      );
-      updateGradingSummary(pool);
+      updateGradingSummary(getGradingRows());
     }
 
-    function onCommentChange(studentId, val) {
+    function onCommentChange(studentId, juriCode, val) {
       if (!isAdmin) return;
-      const sc = getStudentScoreObj(studentId);
+      const sc = getScoreObj(studentId, juriCode);
       sc.komentar = val;
       saveScoresToStorage();
     }
 
-    function updateGradingSummary(list) {
-      document.getElementById("statTotalPeserta").textContent = list.length;
+    function updateGradingSummary(rowsList) {
+      document.getElementById("statTotalPeserta").textContent = rowsList.length;
 
       const averages = [];
-      list.forEach((s) => {
-        const avg = computeAverage(scoresMap[s.id]);
+      rowsList.forEach((item) => {
+        const avg = computeAverage(scoresMap[item.scoreKey]);
         if (avg !== null) averages.push(avg);
       });
 
@@ -1900,10 +2021,10 @@
     function buildRecordsForRekap() {
       const penguji = document.getElementById("inputPenguji").value.trim();
       const tanggal = document.getElementById("inputTanggal").value.trim();
-      const pool = getFilteredStudents();
+      const rows = getGradingRows();
 
-      const scoredPool = pool.filter((s) => {
-        const sc = scoresMap[s.id];
+      const scoredRows = rows.filter((item) => {
+        const sc = scoresMap[item.scoreKey];
         if (!sc) return false;
         const hasAnyScore = SCORE_FIELDS.some(
           (f) => sc[f.key] !== undefined && String(sc[f.key]).trim() !== ""
@@ -1912,11 +2033,15 @@
         return hasAnyScore || hasComment;
       });
 
-      return scoredPool.map((s, idx) => {
-        const sc = scoresMap[s.id] || {};
+      return scoredRows.map((item, idx) => {
+        const s = item.student;
+        const jCode = item.juri;
+        const sc = scoresMap[item.scoreKey] || {};
         const avg = computeAverage(sc);
         const predikat = getPredikatNilai(avg);
+
         return {
+          key: item.scoreKey,
           id: s.id,
           sheet: s.sheet,
           cab: s.cab,
@@ -1924,6 +2049,7 @@
           nama: s.nama,
           instrumen: s.instrumen,
           tingkat: s.tingkat,
+          juri: jCode,
           tanggaNada: sc.tanggaNada ?? "",
           etude1: sc.etude1 ?? "",
           etude2: sc.etude2 ?? "",
@@ -1954,7 +2080,7 @@
 
       const records = buildRecordsForRekap();
       if (records.length === 0) {
-        showFeedback("Belum ada nilai/komentar yang diisi pada filter kategori/cabang saat ini.", true);
+        showFeedback("Belum ada nilai/komentar yang diisi pada filter kategori/cabang/juri saat ini.", true);
         return;
       }
 
@@ -1989,7 +2115,7 @@
 
     function exportScoresCSV() {
       if (!isAdmin) return;
-      const pool = getFilteredStudents();
+      const rows = getGradingRows();
       const headers = [
         "Kategori Sheet",
         "No",
@@ -1997,6 +2123,7 @@
         "Cabang",
         "Instrumen",
         "Tingkat",
+        "Kode Juri",
         "Tangga Nada",
         "Etude 1",
         "Etude 2",
@@ -2010,8 +2137,10 @@
       ];
 
       const lines = [headers.map((h) => `"${h}"`).join(",")];
-      pool.forEach((s, idx) => {
-        const sc = scoresMap[s.id] || {};
+      rows.forEach((item, idx) => {
+        const s = item.student;
+        const jCode = item.juri;
+        const sc = scoresMap[item.scoreKey] || {};
         const avg = computeAverage(sc);
         const predikat = getPredikatNilai(avg);
         const row = [
@@ -2021,6 +2150,7 @@
           s.cab,
           s.instrumen,
           s.tingkat,
+          jCode,
           sc.tanggaNada || "",
           sc.etude1 || "",
           sc.etude2 || "",
@@ -2039,12 +2169,13 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `Rekap_Nilai_Ujian_YMJ_S2_26.csv`;
+      a.download = `Rekap_Nilai_Ujian_YMJ_S2_26_MultiJuri.csv`;
       a.click();
       URL.revokeObjectURL(url);
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      populateJuriFilterOptions();
       const cfg = loadAdminConfig();
       if (cfg.pin === EXPECTED_ADMIN_PIN) {
         isAdmin = true;
